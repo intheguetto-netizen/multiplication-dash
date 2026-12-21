@@ -5,14 +5,15 @@
   "description": "A Geometry-Dash-style multiplication practice game for primary classrooms.",
   "scripts": {
     "build": "python3 build.py",
-    "test": "npm run build && node test/solvable.js && node test/terrain.js && node test/i18n.js && node test/render.js",
+    "test": "npm run build && node test/solvable.js && node test/terrain.js && node test/i18n.js && node test/render.js && node test/accounts.js",
     "test:solvable": "node test/solvable.js",
     "test:terrain": "node test/terrain.js",
     "test:i18n": "node test/i18n.js",
     "test:render": "node test/render.js",
-    "test:quick": "npm run build && REPS=4 node test/solvable.js && REPS=3 node test/terrain.js && node test/i18n.js",
+    "test:quick": "npm run build && REPS=4 node test/solvable.js && REPS=3 node test/terrain.js && node test/i18n.js && node test/accounts.js",
     "diagnose": "node test/diagnose.js",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "test:accounts": "node test/accounts.js"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

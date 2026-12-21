@@ -151,9 +151,50 @@ them. The start screen promises this.
 carry the same keys; `npm run test:i18n` enforces it.
 
 **Everything is local.** `localStorage` under `mdash.v4`, keyed by a
-three-character player code. No server, no account, no data leaves the
-Chromebook. Thirty children share one machine and stay separate. Teacher
-PIN for the Hall of Fame editor is `6565`.
+three-character player code. No server, no data leaves the device unless
+somebody downloads a file. Thirty children share one machine and stay
+separate.
+
+**Teachers, classes and the admin** (version 3, the same system as Samurai
+Pizza, so both games behave alike for a teacher):
+
+- `DB.teachers = [{id,name,s,h,classes:[{code,name}]}]`. Making an account
+  first asks for a 3-digit × 2-digit multiplication (`tpwShow("adult")`),
+  as a barrier against the children. Passwords are salted and hashed
+  (`pwHash`), never stored as text. "I forgot my password" asks the
+  multiplication again and lets them set a new one.
+- Session `SESS` (`{role:"teacher",tid}` or `{role:"admin"}`), closed when
+  the panel closes. `needLogin(cb, back)` asks for it. The panel is
+  `showTeach`, reached from Settings; the Hall of Fame has its own sign-in
+  to delete rows (`canEditHof`).
+- A teacher sees and manages only students in their own classes
+  (`myCodes`, `teachList`): add, rename, move between their classes, set
+  how many sheets are open, reset, delete; facts to reteach (`renderStats`
+  adds up their students only); CSV (`csvFile`, BOM for Excel).
+- The admin: `ADMIN_KEY` is PBKDF2-SHA256 (`pbkdf2$iterations$salt$hash`),
+  the same key as Samurai Pizza's, so the same password on every device.
+  Open the game with `#admin` at the end of the address to make a new one.
+  The admin sees everyone (also students with no class), manages teacher
+  accounts (reset password, delete), can erase all students on the device,
+  and has a hidden test player (`TEST_CODE = "@AD"`, every sheet open,
+  never in lists or on the Hall of Fame).
+- Classes have codes like `KTP-482` (`newClsCode`). A child types it on
+  the Who is playing? screen (`#whoCls`, `applyWhoClass`); it is kept as
+  `p.cls`.
+- **Per-player answers.** Since version 3 each player keeps their own
+  `facts` (`fact()` and `nextProblem` read `prof().facts`). `DB.facts` is
+  what older versions counted for the whole Chromebook: kept read-only, and
+  only the admin's "everyone" view adds it in.
+- **Files.** `{app:"multiplication-dash",v:1,date,sig,data:{players:[...]}}`,
+  each player with its `code`; `sig = sigOf(players)` catches a file edited
+  by hand (`mergeFile` returns -2). A child downloads theirs (`#btnMine`)
+  and hands it in, or loads it on another device (`#btnLoadMine`, goes to
+  `DB.players` if the code is free). The teacher loads many at once
+  (`#bkFile`): those go to `DB.roster`, keyed by player `id`, so thirty
+  children who all chose AAA at home do not collide. For each id the copy
+  with more progress (`progScore`) wins. Light protection for
+  8-to-11-year-olds, not real security.
+- `test/accounts.js` walks all of this through the real screens.
 
 **Difficulty comes from the repertoire, not from shaving the safety
 margin.** Cutting the run-up at Hard was tried and made shapes unfair
@@ -168,7 +209,7 @@ long chains run, and how much rest there is between trouble spots.
 index.html              built — this is what GitHub Pages serves. Do not edit.
 src/mdash-body.html     the game. One file. Edit this.
 build.py                src → index.html. Run after every edit.
-test/                   the four guards, plus diagnose
+test/                   the five guards, plus diagnose
 screenshots/            for the README
 ```
 
@@ -193,7 +234,7 @@ difficulty tiers were identical.
 
 ```
 npm install
-npm test          # ~1 minute: all four guards
+npm test          # ~1 minute: all five guards
 npm run test:quick
 npm run diagnose  # when solvable.js fails
 ```

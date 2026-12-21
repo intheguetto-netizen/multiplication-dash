@@ -27,9 +27,11 @@ offline, and nothing a child does leaves the machine.
   untouchable, one that summons monsters, slow-motion, fog, reversed lanes
   and more. They are drawn to be *hard to tell apart on purpose*: same ink,
   same paper, no colour code. You have to read the drawing.
-- **Hall of Fame** per Chromebook, with a teacher PIN to remove anything
-  unrepeatable.
-- **Teacher stats**: which facts each child actually gets wrong, ordered.
+- **Hall of Fame** per device; a signed-in teacher can remove anything
+  unrepeatable from their own classes.
+- **Teacher accounts and classes**: each teacher sees only their own
+  students, which facts each one gets wrong, and can download a
+  spreadsheet. An administrator account sees everything.
 
 <p align="center">
   <img src="screenshots/items.png" width="48%" alt="The eighteen pickups">
@@ -63,12 +65,33 @@ ones that work for a typical session.
 
 ---
 
+## For teachers
+
+1. Open **Settings** (the gear on the start screen) → **Teacher panel**.
+   The first time, **create a teacher account**: it asks you to solve a
+   multiplication first, so the children cannot make one.
+2. Under **My classes**, create a class and give its code (for example
+   `KTP-482`) to your students.
+3. Each child types the code on the **Who is playing?** screen. To hand
+   in their progress, they press **Download my progress** and turn the
+   file in, for example in Google Classroom. **Load my progress** carries
+   it to another device.
+4. In the panel, **Load files** takes all of them at once. You see only
+   your own classes: rename, move between your classes, open sheets,
+   reset or delete, see the facts to reteach, and download a spreadsheet
+   (CSV).
+
+There is no server: accounts, classes and players live in the browser of
+each device. Nothing leaves it unless someone downloads a file.
+
+---
+
 ## Developing
 
 ```bash
 npm install          # playwright, for the tests
 npm run build        # src/mdash-body.html  →  index.html
-npm test             # the four guards, about a minute
+npm test             # the five guards, about a minute
 npm run serve        # http://localhost:8000
 ```
 
@@ -82,7 +105,7 @@ skeleton for the standalone page and refuses to run if the source grows one.
 
 ### The tests
 
-Four guards, each protecting one rule. They drive the real game in a real
+Five guards, each protecting one rule. They drive the real game in a real
 browser — none of them re-implements game logic.
 
 | | guards |
@@ -91,6 +114,7 @@ browser — none of them re-implements game logic.
 | `test/terrain.js` | the ground is sane and the game plays the same at 30, 60 and 120 fps |
 | `test/i18n.js` | English and Spanish are both complete, nothing renders blank |
 | `test/render.js` | every frame is painted from scratch (guards a real smearing bug) |
+| `test/accounts.js` | a teacher sees only their own students, files survive the trip and refuse hand edits |
 | `test/diagnose.js` | run this *first* when `solvable.js` fails — it checks whether the searcher is lying |
 
 `REPS=4 node test/solvable.js` for a faster pass; `SPEEDS=1,10` to narrow.
@@ -121,8 +145,9 @@ Then in the repository: **Settings → Pages → Source: Deploy from a branch �
 two. Every later `git push` republishes it.
 
 A free GitHub Pages site is public. That is fine here — the game holds no
-child's data, since everything is stored in the browser on the Chromebook
-and never sent anywhere.
+child's data, since everything is stored in the browser of each device
+and is never sent anywhere. Progress only leaves it as a file someone
+chooses to download.
 
 ## Publishing as a Claude artifact
 

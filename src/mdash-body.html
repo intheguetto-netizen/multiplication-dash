@@ -280,6 +280,57 @@ tr[data-hot="1"] td{color:var(--red)}
 .note{font-size:15px;color:var(--pencil);line-height:1.45;text-wrap:pretty}
 .title2{font-family:var(--marker);font-size:clamp(28px,6.4vw,42px);color:var(--blue);
   text-align:center;transform:rotate(-1deg)}
+/* ------------------- class code, accounts and the panel ------------------- */
+.clsrow{display:flex;flex-direction:column;align-items:center;gap:7px}
+.clsrow input{text-align:center;text-transform:uppercase;letter-spacing:.14em;
+  font-family:var(--marker);font-size:20px;width:9em}
+.filerow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.filerow .btn{width:auto;flex:1 1 180px;font-size:15px;padding:9px 14px}
+.msg{min-height:1.3em;text-align:center;font-size:15px;color:var(--blue)}
+.msg.bad{color:var(--red)}
+select,textarea,input[type=password],input[type=number]{font:inherit;font-size:16px;background:var(--paper);
+  color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:8px 12px}
+select:focus-visible,textarea:focus-visible,input[type=password]:focus-visible,
+input[type=number]:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+#tpw .panel{gap:14px}
+#tpw input,#tpw select,#tpw textarea{width:100%}
+#tpwOut{font-family:ui-monospace,monospace;font-size:13px;min-height:5.5em;word-break:break-all}
+.link{font:inherit;font-size:15px;border:0;background:none;color:var(--blue);cursor:pointer;
+  padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.link.danger{color:var(--red)}
+.link:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.links{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;align-items:center}
+#teach .panel{max-width:760px;gap:26px}
+.sess{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;
+  font-size:16px;text-align:center}
+.sess b{font-family:var(--marker);font-weight:400}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addrow input,.addrow select{flex:1 1 120px;min-width:0}
+.addrow .btn{width:auto;flex:none;font-size:15px;padding:9px 16px}
+.addrow input.code3{flex:0 0 6.6em;text-transform:uppercase;text-align:center;
+  letter-spacing:.08em;font-family:var(--marker)}
+.box p{margin:0}
+.stu td:nth-child(2),.stu th:nth-child(2),.stu td:nth-child(3),.stu th:nth-child(3){text-align:left}
+.stu td.lo{color:var(--red)} .stu td.hi{color:var(--green)}
+.stu .ed{font-family:var(--hand);font-size:13px;margin-left:6px}
+.box{border:2.5px solid var(--ink);border-radius:13px;padding:14px 16px;background:var(--paper);
+  display:flex;flex-direction:column;gap:10px}
+.box h3{margin:0;font-family:var(--marker);font-weight:400;font-size:19px}
+.box h3 .clscode{color:var(--blue);margin-left:8px;letter-spacing:.08em}
+.box h3 small{font-family:var(--hand);font-size:14px;color:var(--pencil);margin-left:8px}
+.edrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.edrow > span{font-family:var(--marker);font-size:15px}
+.edrow input,.edrow select{flex:0 1 230px;min-width:0}
+.box .btnrow .btn{font-size:16px;padding:10px 14px}
+.away{font-size:12px;color:var(--pencil);margin-left:6px}
+@media (max-width:600px){
+  .stu thead{display:none}
+  .stu tr{display:grid;padding:8px 10px;border-bottom:2px dashed var(--grid)}
+  .stu td{border:0;padding:2px 0;padding-inline-start:8.5em;text-align:left;white-space:normal}
+  .stu td::before{content:attr(data-l);float:left;width:8em;margin-inline-start:-8.5em;
+    color:var(--pencil);font-family:var(--hand)}
+  .stu tbody tr:last-child{border-bottom:0}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
@@ -377,9 +428,21 @@ tr[data-hot="1"] td{color:var(--red)}
         <div class="minilbl" data-i18n="pickColour"></div>
         <div class="shaperow" id="colRow" style="margin-top:8px"></div>
       </div>
+      <div class="clsrow">
+        <label class="minilbl" for="whoCls" data-i18n="myClass"></label>
+        <input type="text" id="whoCls" maxlength="8" autocomplete="off" spellcheck="false"
+               placeholder="ABC-123">
+        <div class="note" style="text-align:center" data-i18n="myClassNote"></div>
+      </div>
       <div id="whoProg" class="note" style="text-align:center"></div>
+      <div class="msg" id="whoMsg" role="status"></div>
       <button class="btn big" id="btnGo" data-i18n="letsGo"></button>
       <button class="btn ghost" id="btnResume" data-i18n="resumeRun" hidden></button>
+      <div class="filerow">
+        <button class="btn ghost" id="btnMine" data-i18n="sendMine"></button>
+        <button class="btn ghost" id="btnLoadMine" data-i18n="loadMine"></button>
+        <input type="file" id="mineFile" accept=".json,application/json" hidden>
+      </div>
       <button class="btn ghost" id="btnWhoBack" data-i18n="backToStart"></button>
     </div>
   </div>
@@ -390,14 +453,10 @@ tr[data-hot="1"] td{color:var(--red)}
       <div class="title2" data-i18n="hallOfFame"></div>
       <div class="tablewrap" id="hofList"></div>
       <div class="teachbar">
-        <span class="note" data-i18n="teacherCode"></span>
-        <input type="password" id="teachPin" inputmode="numeric" maxlength="4"
-               autocomplete="off" aria-label="PIN">
         <button class="btn ghost" id="btnTeach" style="width:auto" data-i18n="unlockEditor"></button>
       </div>
       <div class="btnrow" id="teachTools" hidden>
         <button class="btn ghost" id="btnWipe" data-i18n="wipeHof"></button>
-        <button class="btn ghost" id="btnUnlockAll" data-i18n="unlockAll"></button>
       </div>
       <button class="btn" id="btnHofBack" data-i18n="backToStart"></button>
     </div>
@@ -588,7 +647,7 @@ tr[data-hot="1"] td{color:var(--red)}
       </div>
 
       <button class="btn ghost" id="btnDefaults" data-i18n="restoreDefaults"></button>
-      <button class="btn ghost" id="btnStats" data-i18n="teacherStats"></button>
+      <button class="btn ghost" id="btnStats" data-i18n="teacherPanel"></button>
       <button class="btn" id="btnSetBack" data-i18n="backToStart"></button>
     </div>
   </div>
@@ -620,6 +679,7 @@ tr[data-hot="1"] td{color:var(--red)}
     <div class="panel">
       <div class="title2" data-i18n="teacherStats"></div>
       <p class="note" data-i18n="statsNote"></p>
+      <p class="note" id="stWhose" style="text-align:center;margin:-10px 0 0"></p>
       <div class="grid4">
         <div><b id="stRuns">0</b><span data-i18n="attempts"></span></div>
         <div><b id="stAnswers">0</b><span data-i18n="answers"></span></div>
@@ -636,9 +696,37 @@ tr[data-hot="1"] td{color:var(--red)}
       </div>
       <div class="btnrow">
         <button class="btn ghost" id="btnCopy" data-i18n="copySummary"></button>
-        <button class="btn ghost" id="btnReset" data-i18n="resetData"></button>
       </div>
-      <button class="btn" id="btnStatsBack" data-i18n="backToSettings"></button>
+      <button class="btn" id="btnStatsBack" data-i18n="backToPanel"></button>
+    </div>
+  </div>
+
+  <!-- ===================== sign in / passwords ===================== -->
+  <div class="overlay" id="tpw" hidden>
+    <div class="panel narrow">
+      <div class="title2" id="tpwH"></div>
+      <p class="note" id="tpwNote" style="text-align:center;margin:0"></p>
+      <select id="tpwSel" aria-label="Teacher"></select>
+      <input type="text" id="tpwN" maxlength="30" autocomplete="off">
+      <input type="password" id="tpwA" autocomplete="off">
+      <input type="password" id="tpwB" autocomplete="off">
+      <textarea id="tpwOut" readonly hidden></textarea>
+      <div class="msg" id="tpwMsg" role="status"></div>
+      <button class="btn big" id="tpwGo" data-i18n="tpwGo"></button>
+      <div class="links">
+        <button class="link" id="tpwNew" data-i18n="tpwNew"></button>
+        <button class="link" id="tpwForgot" data-i18n="tpwForgot"></button>
+      </div>
+      <button class="btn ghost" id="tpwCancel" data-i18n="cancel"></button>
+    </div>
+  </div>
+
+  <!-- ======================== teacher panel ======================== -->
+  <div class="overlay" id="teach" hidden>
+    <div class="panel">
+      <div class="title2" data-i18n="teacherPanel"></div>
+      <div id="teachBody" style="display:flex;flex-direction:column;gap:26px"></div>
+      <button class="btn" id="teachClose" data-i18n="closePanel"></button>
     </div>
   </div>
 </div>
@@ -703,8 +791,68 @@ const STR = {
   pickShape:"Your shape", pickColour:"Your colour", letsGo:"LET'S GO",
   resumeRun:"Carry on from stage {n}", newHere:"New here \u2014 starting at stage 1",
   progLine:"Best {b} \u00b7 runs {r} \u00b7 sheets unlocked {u}/5",
-  teacherCode:"Teacher PIN", unlockEditor:"Open editor", wipeHof:"Clear the whole board",
-  unlockAll:"Unlock every sheet", wrongPin:"That is not the PIN",
+  teacherCode:"Teacher", unlockEditor:"Teacher: edit the board",
+  wipeHof:"Clear the records I can edit",
+  unlockAll:"Open every sheet for the students shown",
+  teacherPanel:"Teacher panel", backToPanel:"Back to the panel",
+  closePanel:"Close the panel and sign out", cancel:"Cancel",
+  myClass:"Your class code",
+  myClassNote:"Your teacher gives you this. Leave it empty if you don't have one.",
+  sendMine:"Download my progress", loadMine:"Load my progress",
+  clsBadCode:"That class code is too short.",
+  mineSent:"Saved. Hand that file in to your teacher, for example in Google Classroom.",
+  mineNone:"Play a run first: there is nothing to save yet.",
+  mineLoaded:"Progress loaded for {c}.",
+  mineTaken:"On this device {c} already belongs to someone else, so the file was not loaded.",
+  fileBad:"That is not a Multiplication Dash progress file.",
+  fileTamper:"{n} file(s) had been edited by hand and were not loaded.",
+  tpwH:"Teachers", admGenH:"Admin code",
+  tpwLogin:"Pick your name and type your password.",
+  tpwNoT:"There are no teacher accounts on this device yet. Create one.",
+  tpwAdult:"To check you are a grown-up: how much is {q}?",
+  tpwSet:"Your name, then a password twice (at least 4 characters).",
+  tpwNewPw:"Type the new password twice.",
+  admGenNote:"Type the admin password twice. The code that comes out goes into the game, and it does not give the password away.",
+  admGenOut:"Copy this code and pass it to Claude.",
+  admNoCrypto:"This browser cannot make the code.",
+  tpwGo:"Sign in", tpwOk:"Continue",
+  tpwNew:"Create a teacher account", tpwForgot:"I forgot my password",
+  tpwChalBad:"Not quite. Try again.", tpwNeedName:"Write your name.",
+  tpwShort:"At least 4 characters.", tpwDiff:"The two passwords do not match.",
+  pinBad:"Wrong password.",
+  phName:"Your name", phPw:"Password", phPw2:"Password again", phAnswer:"Answer",
+  sessA:"Signed in as administrator", sessT:"Signed in as {n}",
+  logout:"Sign out", chPw:"Change password",
+  stuH:"Students", clsShow:"Show", clsAll:"All my classes", clsNoClass:"No class",
+  noClsYet:"Create a class first (further down). Then add students here, or give them the class code.",
+  stuCodePh:"Code", stuNamePh:"Name (optional)", stuAdd:"Add",
+  stuCodeBad:"The code needs 3 letters or numbers.",
+  stuCodeTaken:"{c} is already used on this device.",
+  noStudents:"No students here yet. They appear when they play on this device, or when you load the files they hand in.",
+  colCode:"Code", colName:"Name", colCls:"Class", colSheet:"Sheets open",
+  colRuns:"Runs", colWins:"Finished", colWeak:"Most missed",
+  edit:"edit", fromFile:"from a file",
+  fromFileNote:"This student came in a file. Changes made here stay on this device and do not reach theirs.",
+  saveB:"Save", closeB:"Close", resetP:"Reset progress", del:"Delete",
+  sure:"Tap again to confirm",
+  factsBtn:"Facts to reteach", csvBtn:"Download spreadsheet (CSV)",
+  clsMine:"My classes",
+  clsMineNote:"Give each class its code. Students type it on the Who is playing? screen.",
+  clsCount:"{n} students", clsCopy:"Download class file", clsDel:"Delete class",
+  clsNewPh:"New class name", clsCreate:"Create class", ownerL:"by {n}",
+  bkH:"Files",
+  bkNote:"Load the files your students hand in. You can pick many at once; for each student the version with the most progress is kept.",
+  bkSave:"Download everyone shown", bkLoad:"Load files",
+  bkOk:"{n} students updated.", bkBadN:"{n} files could not be read.",
+  admH:"Administrator", testH:"Test game",
+  testNote:"Plays as a hidden player with every sheet open. It never shows up in the lists or on the Hall of Fame.",
+  testPlay:"Play the test game",
+  teachersH:"Teacher accounts on this device",
+  tReset:"Reset password", tResetDone:"reset: they choose a new password when they next sign in",
+  tDel:"Delete account",
+  wipeAllNote:"Erases every student, file and record on this device. Teacher accounts and classes stay.",
+  oldFacts:"Includes answers from before version 3, when they were counted for the whole Chromebook.",
+  statsWho:"{n} students · {c}",
   hofEmpty:"No records yet. Finish a run and yours goes here.",
   hofNew:"NEW RECORD \u2014 number {n} on the board!",
   champTitle:"CHAMPION!", champSub:"{w} finished Multiplication Dash",
@@ -714,15 +862,15 @@ const STR = {
   escResume:"Esc \u2014 carry on",
   nextStage:"Next stage", repeatStage:"Play this stage again",
   saveQuit:"Save and quit", justQuit:"Quit without saving", lockedSheet:"Locked",
-  lockedNote:"Sheets unlock as you finish runs. A teacher can open them all from the Hall of Fame.",
+  lockedNote:"Sheets unlock as you finish runs. A teacher can open them from the teacher panel.",
   spikeLine:"A spike got you — the maths was fine.",
   retryStage:"Starting stage {n} again · {name}",
   go:"GO!", jumpHint:"Hold Space to jump", shipHint:"Tap Space to flap",
-  statsNote:"Saved in this browser on this device only. Every answer given on this Chromebook is counted — the facts at the top are the ones to reteach.",
+  statsNote:"Every answer these students have given, worst first: the facts at the top are the ones to reteach.",
   thFact:"Fact", thSeen:"Seen", thMissed:"Missed", thAcc:"Accuracy",
   statsEmpty:"Nothing recorded yet. Play a run and the facts will show up here.",
   restoreDefaults:"Restore default settings", defaultsDone:"Defaults restored",
-  copySummary:"Copy summary", copied:"Copied!", resetData:"Reset data",
+  copySummary:"Copy summary", copied:"Copied!", resetData:"Erase all students and records",
   confirmReset:"Tap again to erase", unnamed:"Unnamed", locale:"en-GB",
   wonTitle:"YOU FINISHED IT!",
   wonSub:"Five stages, {n} multiplications, all the way to the end of the page.",
@@ -794,8 +942,68 @@ const STR = {
   pickShape:"Tu figura", pickColour:"Tu color", letsGo:"\u00a1VAMOS!",
   resumeRun:"Seguir desde el nivel {n}", newHere:"Nuevo por aqu\u00ed \u2014 empiezas en el nivel 1",
   progLine:"R\u00e9cord {b} \u00b7 partidas {r} \u00b7 hojas desbloqueadas {u}/5",
-  teacherCode:"PIN del profe", unlockEditor:"Abrir editor", wipeHof:"Borrar la tabla entera",
-  unlockAll:"Desbloquear todas las hojas", wrongPin:"Ese no es el PIN",
+  teacherCode:"Profe", unlockEditor:"Profe: editar la tabla",
+  wipeHof:"Borrar los récords que puedo editar",
+  unlockAll:"Abrir todas las hojas a los alumnos que se ven",
+  teacherPanel:"Panel del profe", backToPanel:"Volver al panel",
+  closePanel:"Cerrar el panel y salir", cancel:"Cancelar",
+  myClass:"Código de tu clase",
+  myClassNote:"Te lo da tu profe. Déjalo en blanco si no tienes.",
+  sendMine:"Descargar mi progreso", loadMine:"Cargar mi progreso",
+  clsBadCode:"Ese código de clase es demasiado corto.",
+  mineSent:"Guardado. Entrega ese archivo a tu profe, por ejemplo en Google Classroom.",
+  mineNone:"Juega una partida primero: aún no hay nada que guardar.",
+  mineLoaded:"Progreso cargado para {c}.",
+  mineTaken:"En este equipo {c} ya es de otra persona, así que no se ha cargado el archivo.",
+  fileBad:"Ese archivo no es de progreso de Multiplication Dash.",
+  fileTamper:"{n} archivo(s) estaban editados a mano y no se han cargado.",
+  tpwH:"Profes", admGenH:"Código de administrador",
+  tpwLogin:"Elige tu nombre y escribe tu contraseña.",
+  tpwNoT:"Aún no hay cuentas de profe en este equipo. Crea una.",
+  tpwAdult:"Para comprobar que eres una persona adulta: ¿cuánto es {q}?",
+  tpwSet:"Tu nombre y luego una contraseña dos veces (4 caracteres o más).",
+  tpwNewPw:"Escribe la contraseña nueva dos veces.",
+  admGenNote:"Escribe dos veces la contraseña de administrador. El código que sale va dentro del juego y no revela la contraseña.",
+  admGenOut:"Copia este código y pásaselo a Claude.",
+  admNoCrypto:"Este navegador no puede generar el código.",
+  tpwGo:"Entrar", tpwOk:"Continuar",
+  tpwNew:"Crear cuenta de profe", tpwForgot:"He olvidado la contraseña",
+  tpwChalBad:"No es correcto. Inténtalo otra vez.", tpwNeedName:"Escribe tu nombre.",
+  tpwShort:"Mínimo 4 caracteres.", tpwDiff:"Las dos contraseñas no coinciden.",
+  pinBad:"Contraseña incorrecta.",
+  phName:"Tu nombre", phPw:"Contraseña", phPw2:"Repite la contraseña", phAnswer:"Respuesta",
+  sessA:"Has entrado como administrador", sessT:"Has entrado como {n}",
+  logout:"Salir", chPw:"Cambiar contraseña",
+  stuH:"Alumnos", clsShow:"Mostrar", clsAll:"Todas mis clases", clsNoClass:"Sin clase",
+  noClsYet:"Primero crea una clase (más abajo). Luego añade alumnos aquí o dales el código de la clase.",
+  stuCodePh:"Código", stuNamePh:"Nombre (opcional)", stuAdd:"Añadir",
+  stuCodeBad:"El código necesita 3 letras o números.",
+  stuCodeTaken:"{c} ya está en uso en este equipo.",
+  noStudents:"Aún no hay alumnos aquí. Aparecen cuando juegan en este equipo o cuando cargas los archivos que te entregan.",
+  colCode:"Código", colName:"Nombre", colCls:"Clase", colSheet:"Hojas abiertas",
+  colRuns:"Partidas", colWins:"Terminadas", colWeak:"Más falladas",
+  edit:"editar", fromFile:"de archivo",
+  fromFileNote:"Este alumno llegó en un archivo. Lo que cambies aquí se queda en este equipo y no llega al suyo.",
+  saveB:"Guardar", closeB:"Cerrar", resetP:"Reiniciar progreso", del:"Borrar",
+  sure:"Toca otra vez para confirmar",
+  factsBtn:"Operaciones que repasar", csvBtn:"Descargar hoja de cálculo (CSV)",
+  clsMine:"Mis clases",
+  clsMineNote:"Da a cada clase su código. Los alumnos lo escriben en la pantalla ¿Quién juega?",
+  clsCount:"{n} alumnos", clsCopy:"Descargar archivo de la clase", clsDel:"Borrar clase",
+  clsNewPh:"Nombre de la clase nueva", clsCreate:"Crear clase", ownerL:"de {n}",
+  bkH:"Archivos",
+  bkNote:"Carga los archivos que te entregan tus alumnos. Puedes elegir muchos a la vez; de cada alumno se queda la versión con más progreso.",
+  bkSave:"Descargar todos los que se ven", bkLoad:"Cargar archivos",
+  bkOk:"{n} alumnos actualizados.", bkBadN:"{n} archivos no se han podido leer.",
+  admH:"Administración", testH:"Partida de pruebas",
+  testNote:"Juegas como un jugador oculto con todas las hojas abiertas. Nunca sale en las listas ni en el Hall of Fame.",
+  testPlay:"Jugar la partida de pruebas",
+  teachersH:"Cuentas de profe en este equipo",
+  tReset:"Restablecer contraseña", tResetDone:"restablecida: elegirá otra contraseña la próxima vez que entre",
+  tDel:"Borrar cuenta",
+  wipeAllNote:"Borra todos los alumnos, archivos y récords de este equipo. Las cuentas de profe y las clases se quedan.",
+  oldFacts:"Incluye respuestas de antes de la versión 3, cuando se contaban para todo el Chromebook.",
+  statsWho:"{n} alumnos · {c}",
   hofEmpty:"A\u00fan no hay r\u00e9cords. Term\u00ednate una partida y el tuyo sale aqu\u00ed.",
   hofNew:"\u00a1R\u00c9CORD NUEVO \u2014 n\u00famero {n} de la tabla!",
   champTitle:"\u00a1CAMPE\u00d3N!", champSub:"{w} se ha pasado Multiplication Dash",
@@ -805,16 +1013,16 @@ const STR = {
   escResume:"Esc \u2014 seguir jugando",
   nextStage:"Siguiente nivel", repeatStage:"Repetir este nivel",
   saveQuit:"Guardar y salir", justQuit:"Salir sin guardar", lockedSheet:"Bloqueada",
-  lockedNote:"Las hojas se desbloquean al terminar partidas. El profe puede abrirlas todas desde el Hall of Fame.",
+  lockedNote:"Las hojas se desbloquean al terminar partidas. El profe puede abrirlas desde el panel del profe.",
   spikeLine:"Te pilló un pincho: la mate estaba bien.",
   retryStage:"Vuelves al principio del nivel {n} · {name}",
   go:"¡YA!", jumpHint:"Mantén Espacio para saltar",
   shipHint:"Pulsa Espacio para aletear",
-  statsNote:"Se guarda solo en este navegador y en este equipo. Se cuentan todas las respuestas dadas en este Chromebook: las de arriba son las que hay que repasar.",
+  statsNote:"Todas las respuestas de estos alumnos, las peores primero: las de arriba son las que hay que repasar.",
   thFact:"Operación", thSeen:"Vista", thMissed:"Fallos", thAcc:"Aciertos",
   statsEmpty:"Aún no hay nada. Juega una partida y aparecerán aquí.",
   restoreDefaults:"Restablecer valores por defecto", defaultsDone:"Valores restablecidos",
-  copySummary:"Copiar resumen", copied:"¡Copiado!", resetData:"Borrar datos",
+  copySummary:"Copiar resumen", copied:"¡Copiado!", resetData:"Borrar todos los alumnos y récords",
   confirmReset:"Toca otra vez para borrar", unnamed:"Sin nombre", locale:"es-ES",
   wonTitle:"¡TE LO HAS PASADO!",
   wonSub:"Cinco niveles, {n} multiplicaciones y hasta el final de la hoja.",
@@ -868,7 +1076,8 @@ const blank = () => ({ lang:"en", level:0, mode:"nonstop", ans:7.5, speed:5, pla
                        obst:"normal", jumpFail:"shield", lives:5, sound:"all", name:"",
                        pencil:"on", items:"many",
                        startLane:"mid", stageEvery:15, best:[0,0,0,0,0], runs:0, wins:0,
-                       facts:{}, players:{}, hof:[], who:"" });
+                       facts:{}, players:{}, hof:[], who:"",
+                       teachers:[], classes:[], roster:{}, lastCls:"" });
 let DB = blank();
 function load(){
   try{
@@ -879,6 +1088,12 @@ function load(){
   if(!DB.facts || typeof DB.facts !== "object") DB.facts = {};
   if(!DB.players || typeof DB.players !== "object") DB.players = {};
   if(!Array.isArray(DB.hof)) DB.hof = [];
+  // version 3: teacher accounts, classes and students who came in a file
+  if(!Array.isArray(DB.teachers)) DB.teachers = [];
+  if(!Array.isArray(DB.classes)) DB.classes = [];
+  if(!DB.roster || typeof DB.roster !== "object") DB.roster = {};
+  for(const k in DB.players) DB.players[k] = normP(DB.players[k]);
+  for(const k in DB.roster) DB.roster[k] = normP(DB.roster[k]);
   // version 2.5 locks the sheets: everyone goes back to the first one once,
   // and from then on they open up by finishing runs
   if(!DB.v25){ DB.v25 = 1; DB.level = 0; }
@@ -890,10 +1105,13 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){}
 load();
 LANG = DB.lang === "es" ? "es" : "en";
 const fkey = (a,b) => a <= b ? a+"x"+b : b+"x"+a;
+/* Since version 3 every player keeps their own answers, so a teacher sees
+   their students and nobody else's. DB.facts is what earlier versions
+   counted for the whole Chromebook: it is kept, read-only, for the admin. */
 function fact(a,b){
-  const k = fkey(a,b);
-  if(!DB.facts[k]) DB.facts[k] = { s:0, m:0, w:1 };
-  return DB.facts[k];
+  const k = fkey(a,b), F = prof().facts;
+  if(!F[k]) F[k] = { s:0, m:0, w:1 };
+  return F[k];
 }
 
 /* -------------------------- problem generation -------------------------- */
@@ -902,7 +1120,7 @@ function nextProblem(pool){
   let total = 0; const w = new Array(pool.length);
   for(let i=0;i<pool.length;i++){
     const k = fkey(pool[i][0], pool[i][1]);
-    const f = DB.facts[k];
+    const f = prof().facts[k];
     let x = f ? f.w : 1;
     if(k === lastKey) x *= 0.05;
     w[i] = x; total += x;
@@ -4214,8 +4432,9 @@ function nextChallenge(){
 }
 function weakestFact(){
   let worst = null, wm = 0;
-  for(const k in DB.facts){
-    const f = DB.facts[k];
+  const F = prof().facts;
+  for(const k in F){
+    const f = F[k];
     if(f.m > wm){ wm = f.m; worst = k.replace("x", " × "); }
   }
   return wm >= 2 ? worst : null;
@@ -4233,7 +4452,7 @@ function drawShields(){
 }
 
 /* ------------------------------ screens ------------------------------ */
-const SCREENS = ["menu","settings","stats","win","who","hof","pause","brk"];
+const SCREENS = ["menu","settings","stats","win","who","hof","pause","brk","tpw","teach"];
 function hideAll(){
   SCREENS.forEach(id => { document.getElementById(id).hidden = true; });
   document.getElementById("hud").hidden = true;
@@ -4299,22 +4518,17 @@ const STAR_COLS = ["#FFE55C","#FF8A3D","#E8453C","#FF6FA5","#C9A6F0","#2B5FD9",
                    "#35C2E8","#1FA971"];
 const starCol = (off) => STAR_COLS[(Math.floor(performance.now()/(RM ? 420 : 70))
                                     + (off|0)) % STAR_COLS.length];
-let codeBuf = ["A","A","A"], codeAt = 0;
+let codeBuf = ["A","A","A"], codeAt = 0, whoShown = "";
 function profOf(code){
-  if(!DB.players[code])
-    DB.players[code] = { unlocked:0, best:0, runs:0, wins:0, shape:0, col:0, saved:null };
-  const q = DB.players[code];
-  if(q.unlocked === undefined) q.unlocked = 0;
-  if(q.shape === undefined) q.shape = 0;
-  if(q.col === undefined) q.col = 0;
-  return q;
+  if(!DB.players[code]) DB.players[code] = newP();
+  return DB.players[code];
 }
 const prof = () => profOf(DB.who || "AAA");
 function toWho(){
   G.mode = "menu"; musicStop();
   const last = (DB.who || "AAA").split("");
   codeBuf = [0,1,2].map(i => CODE_CHARS.indexOf(last[i]) >= 0 ? last[i] : "A");
-  codeAt = 0;
+  codeAt = 0; whoShown = "";
   renderCode(); show("who");
 }
 function renderCode(){
@@ -4338,7 +4552,12 @@ function renderCode(){
     sl.className = "slot" + (i === codeAt ? " on" : "");
   });
   const code = codeBuf.join("");
-  const q = DB.players[code];
+  const q = realP(DB.players[code]) ? DB.players[code] : null;
+  // the class field follows the code: theirs if they have one, else the last one typed here
+  if(code !== whoShown){
+    whoShown = code; whoMsg("");
+    byId("whoCls").value = q && q.cls ? fmtCls(q.cls) : (DB.lastCls || "");
+  }
   const line = document.getElementById("whoProg");
   line.textContent = q
     ? t("progLine").replace("{b}", q.best||0).replace("{r}", q.runs||0)
@@ -4422,27 +4641,29 @@ function shapePts(shape, s){
   return out;
 }
 /* ------------------------- the hall of fame --------------------------
-   Twenty rows, newest ties last. The teacher PIN turns on a delete button
-   per row, because three free characters plus a classroom is a guarantee
-   that somebody writes something you would rather not leave on screen.
+   Twenty rows, newest ties last. A signed-in teacher gets a delete button
+   on the rows of their own classes (the admin on every row), because three
+   free characters plus a classroom is a guarantee that somebody writes
+   something you would rather not leave on screen.
    --------------------------------------------------------------------- */
-const TEACH_PIN = "6565";
 let teachOn = false;
+const canEditHof = r => isAdm() || !!(r.cls && myCodes().includes(r.cls));
 function recordHof(won){
   const code = DB.who || "AAA", q = prof();
   q.runs = (q.runs|0) + 1;
   if(won) q.wins = (q.wins|0) + 1;
   if(G.score > (q.best|0)) q.best = G.score;
-  DB.hof.push({ who:code, score:G.score, stage:G.stage, lvl:+DB.level, t:Date.now() });
+  if(code === TEST_CODE){ save(); return 0; }       // the admin's test runs stay off the board
+  DB.hof.push({ who:code, score:G.score, stage:G.stage, lvl:+DB.level, t:Date.now(),
+                cls:q.cls || null });
   DB.hof.sort((a,b) => b.score - a.score || a.t - b.t);
   if(DB.hof.length > 20) DB.hof.length = 20;
   save();
   const at = DB.hof.findIndex(r => r.who === code && r.score === G.score);
   return at >= 0 && at < 20 ? at + 1 : 0;
 }
-function toHof(){ G.mode = "menu"; musicStop(); teachOn = false;
+function toHof(){ G.mode = "menu"; musicStop(); teachOn = false; SESS = null;
   document.getElementById("teachTools").hidden = true;
-  document.getElementById("teachPin").value = "";
   renderHof(); show("hof"); }
 function renderHof(){
   const host = document.getElementById("hofList");
@@ -4462,12 +4683,13 @@ function renderHof(){
       '<span class="st">' + t("stage") + " " + r.stage + "/" + STAGES + " \u00b7 " +
       d.toLocaleDateString(t("locale")) + '</span>';
     row.querySelector(".nm").textContent = r.who;      // never as markup
-    if(teachOn){
+    if(teachOn && canEditHof(r)){
       const b = document.createElement("button");
       b.type = "button"; b.className = "del"; b.textContent = "\u00d7";
+      b.setAttribute("aria-label", t("del") + " " + r.who);
       b.addEventListener("click", () => { DB.hof.splice(i,1); save(); renderHof(); });
       row.appendChild(b);
-    }
+    }else if(teachOn) row.appendChild(document.createElement("span"));
     host.appendChild(row);
   });
 }
@@ -4549,6 +4771,8 @@ function applyLang(){
     document.getElementById("winSub").textContent = t("wonSub").replace("{n}", G.right);
   }
   if(!document.getElementById("stats").hidden) renderStats();
+  if(!byId("tpw").hidden) tpwText();
+  if(!byId("teach").hidden) showTeach();
   if(G.active && !G.active.resolved) renderThinkOpts();
   if(G.mode === "run" || G.mode === "count" || G.mode === "think"){
     document.getElementById("levelchip").textContent = chipText(G.level);
@@ -4629,14 +4853,32 @@ function drawUnderline(){
   x.stroke();
 }
 
-/* ------------------------------ stats ------------------------------ */
+/* ------------------------------ stats ------------------------------
+   The facts table adds up the answers of the students the signed-in
+   teacher can see, in the class picked in the panel. The admin looking at
+   everyone also gets the answers counted before version 3, when they were
+   kept for the whole Chromebook rather than per player.               */
+function statFacts(){
+  const tot = {};
+  const add = F => { for(const k in F){ const f = F[k]; if(!f || !(f.s > 0)) continue;
+    const o = tot[k] || (tot[k] = { s:0, m:0 }); o.s += f.s|0; o.m += f.m|0; } };
+  const list = teachList();
+  for(const s of list) add(s.p.facts);
+  const old = isAdm() && TF === "*" && Object.keys(DB.facts || {}).length > 0;
+  if(old) add(DB.facts);
+  return { rows:Object.entries(tot), list, old };
+}
+const filterName = () => TF === "*" ? t("clsAll") : TF === "-" ? t("clsNoClass") : clsLabel(TF);
 function renderStats(){
-  const rows = Object.entries(DB.facts).filter(([,f]) => f.s > 0);
+  const { rows, list, old } = statFacts();
   const tbody = document.getElementById("stBody"); tbody.innerHTML = "";
   let seen = 0, missed = 0;
   rows.forEach(([,f]) => { seen += f.s; missed += f.m; });
   rows.sort((a,b) => (b[1].m/b[1].s)-(a[1].m/a[1].s) || b[1].s-a[1].s);
-  document.getElementById("stRuns").textContent = DB.runs||0;
+  let runs = 0; for(const s of list) runs += s.p.runs|0;
+  document.getElementById("stWhose").textContent =
+    tf("statsWho", { n:list.length, c:filterName() }) + (old ? " · " + t("oldFacts") : "");
+  document.getElementById("stRuns").textContent = runs;
   document.getElementById("stAnswers").textContent = seen;
   document.getElementById("stAcc").textContent = seen ? Math.round((seen-missed)/seen*100)+"%" : "—";
   document.getElementById("stWeak").textContent = rows.filter(([,f]) => f.m/f.s >= 0.25).length;
@@ -4651,12 +4893,14 @@ function renderStats(){
   });
 }
 function statsText(){
-  const rows = Object.entries(DB.facts).filter(([,f]) => f.s>0)
-    .sort((a,b) => (b[1].m/b[1].s)-(a[1].m/a[1].s));
-  let seen=0, missed=0; rows.forEach(([,f]) => { seen+=f.s; missed+=f.m; });
-  const who = (DB.name||"").trim() || t("unnamed");
-  const out = ["Multiplication Dash — "+who, new Date().toLocaleDateString(t("locale")),
-    t("attempts")+": "+(DB.runs||0)+"  "+t("answers")+": "+seen+
+  const { rows, list } = statFacts();
+  rows.sort((a,b) => (b[1].m/b[1].s)-(a[1].m/a[1].s));
+  let seen=0, missed=0, runs=0; rows.forEach(([,f]) => { seen+=f.s; missed+=f.m; });
+  for(const s of list) runs += s.p.runs|0;
+  const who = (DB.name||"").trim() || (curT() ? tName(curT()) : t("unnamed"));
+  const out = ["Multiplication Dash — "+who+" — "+filterName(),
+    new Date().toLocaleDateString(t("locale")),
+    t("attempts")+": "+runs+"  "+t("answers")+": "+seen+
     "  "+t("accuracy")+": "+(seen?Math.round((seen-missed)/seen*100)+"%":"-"), "",
     t("thFact")+"\t"+t("thSeen")+"\t"+t("thMissed")+"\t"+t("thAcc")];
   rows.slice(0,30).forEach(([key,f]) => {
@@ -4666,10 +4910,625 @@ function statsText(){
   return out.join("\n");
 }
 
+/* ===================== teachers, classes and files =====================
+   The same system as Samurai Pizza, so both games work the same way for a
+   teacher. There is no server: every device keeps its own accounts,
+   classes and players, and nothing leaves it unless someone downloads a
+   file.
+   - Creating a teacher account first asks for a 3-digit by 2-digit
+     multiplication, as a barrier against the children. Teacher passwords
+     are stored salted and hashed (pwHash), never as text.
+   - A teacher sees and manages only the students in their own classes.
+   - The administrator signs in with the same password on every device.
+     ADMIN_KEY is a PBKDF2-SHA256 hash of it (pbkdf2$iterations$salt$hash),
+     so reading the code does not give the password away. It is the same
+     key as Samurai Pizza's. To make a new one, open the game with #admin
+     at the end of the address, type the password twice and hand the code
+     that comes out to Claude.
+   - A class has a code like KTP-482. A child types it on the Who is
+     playing? screen, and it is kept with their player (p.cls).
+   - Progress travels as a signed JSON file: the child downloads theirs and
+     hands it in (Google Classroom), the teacher loads many at once. The
+     signature only catches a file edited by hand. This is light
+     protection for 8-to-11-year-olds, not real security.             */
+const ADMIN_KEY = "pbkdf2$210000$205baca85b8c93ba8f7eb18e92cb37db$cdd0f76fa4c894a2d35e02deb986fc8b03f291d291460962754603b26e156069";
+const TEST_CODE = "@AD";       // the admin's test player: no wheel can spell it
+const SIG_SEED = 51229;
+let SESS = null, EDIT = null, TF = "*";
+const ARM = {};
+const byId = id => document.getElementById(id);
+function tf(k, v){ let s = String(t(k)); for(const n in (v || {})) s = s.split("{"+n+"}").join(v[n]); return s; }
+// hoisted on purpose: load() runs before this part of the script is reached
+function rnd(){
+  try{ return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296; }
+  catch(e){ return Math.random(); }
+}
+function rid(prefix){ return prefix + Date.now().toString(36) + Math.floor(rnd()*1679616).toString(36); }
+function newP(){
+  return { id:rid("p"), name:"", cls:null, facts:{}, unlocked:0, best:0, runs:0, wins:0,
+           shape:0, col:0, saved:null };
+}
+function normP(q){
+  const p = Object.assign(newP(), q && typeof q === "object" ? q : {});
+  if(!p.facts || typeof p.facts !== "object") p.facts = {};
+  if(typeof p.name !== "string") p.name = "";
+  if(!p.cls) p.cls = null;
+  return p;
+}
+function today(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" +
+         String(d.getDate()).padStart(2,"0");
+}
+// a quick salted hash: good enough for a password a child is not meant to guess
+function pwHash(str, seed){
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for(let i=0;i<str.length;i++){
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (4294967296*(2097151 & h2) + (h1>>>0)).toString(36);
+}
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+async function pbkdf2(pw, saltHex, it){
+  const enc = new TextEncoder(), salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h,16)));
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name:"PBKDF2", salt, iterations:it, hash:"SHA-256" }, key, 256));
+}
+async function isAdminPw(pw){
+  if(!ADMIN_KEY || !pw || !(window.crypto && crypto.subtle)) return false;
+  try{ const [, it, salt, h] = ADMIN_KEY.split("$"); return await pbkdf2(pw, salt, +it) === h; }
+  catch(e){ return false; }
+}
+const normCls = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+const fmtCls = c => c && c.length === 6 ? c.slice(0,3) + "-" + c.slice(3) : (c || "");
+const isAdm = () => !!(SESS && SESS.role === "admin");
+const curT = () => SESS && SESS.role === "teacher" ? DB.teachers.find(x => x.id === SESS.tid) || null : null;
+const tName = x => (x && x.name) || "?";
+function allClasses(){
+  return [...DB.teachers.flatMap(x => x.classes.map(c => ({ ...c, owner:x }))),
+          ...DB.classes.map(c => ({ ...c, owner:null }))];
+}
+function myClasses(){
+  if(isAdm()) return allClasses();
+  const x = curT(); return x ? x.classes.map(c => ({ ...c, owner:x })) : [];
+}
+function clsLabel(c){ const k = allClasses().find(x => x.code === c); return (k ? k.name + " · " : "") + fmtCls(c); }
+function newClsCode(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const used = new Set([...allClasses().map(x => x.code), ...allStu().map(s => s.p.cls)]);
+  let c;
+  do{
+    c = ""; for(let i=0;i<3;i++) c += A[Math.floor(rnd()*A.length)];
+    c += String(100 + Math.floor(rnd()*900));
+  }while(used.has(c));
+  return c;
+}
+
+/* ---------- who the students are ----------
+   Players who play on this device live in DB.players, keyed by their three
+   characters. Students who only arrive in a file live in DB.roster, keyed
+   by id, so that thirty children who all picked AAA at home do not land on
+   top of each other on the teacher's laptop. A player counts as a student
+   once they have done something, or a teacher made them.               */
+const realP = p => !!(p && ((p.runs|0) || p.name || p.cls || p.saved ||
+                            Object.keys(p.facts || {}).length));
+function allStu(){
+  const out = [], ids = new Set();
+  for(const [code, p] of Object.entries(DB.players)){
+    if(code === TEST_CODE || !realP(p)) continue;
+    out.push({ p, code, here:true }); ids.add(p.id);
+  }
+  for(const p of Object.values(DB.roster))
+    if(!ids.has(p.id)) out.push({ p, code:p.code || "???", here:false });
+  return out;
+}
+function myCodes(){
+  const c = myClasses().map(x => x.code);
+  if(isAdm()) for(const s of allStu()) if(s.p.cls && !c.includes(s.p.cls)) c.push(s.p.cls);
+  return c;
+}
+function teachList(){
+  const codes = myCodes();
+  const vis = isAdm() ? allStu() : allStu().filter(s => s.p.cls && codes.includes(s.p.cls));
+  return vis.filter(s => TF === "*" || (TF === "-" ? !s.p.cls : s.p.cls === TF))
+            .sort((a,b) => (a.p.cls||"").localeCompare(b.p.cls||"") || a.code.localeCompare(b.code));
+}
+function stuNums(p){
+  let s = 0, m = 0;
+  const F = p.facts || {};
+  for(const k in F){ s += F[k].s|0; m += F[k].m|0; }
+  const weak = Object.entries(F).filter(([,f]) => f.m > 0)
+    .sort((a,b) => b[1].m - a[1].m || b[1].m/b[1].s - a[1].m/a[1].s)
+    .slice(0,3).map(([k]) => k.replace("x", " × "));
+  return { seen:s, missed:m, acc: s ? Math.round((s-m)/s*100) : null, weak };
+}
+// more progress wins when two copies of the same student meet
+const progScore = p => (p.unlocked|0)*1e9 + (p.wins|0)*1e6 + Math.min(999,p.runs|0)*1e3 +
+                       Math.min(999, stuNums(p).seen);
+
+/* ---------- progress files ---------- */
+const sigOf = list => pwHash(JSON.stringify(list), SIG_SEED);
+/* Inside a Claude artifact a page may not start a download itself: it asks
+   the viewer through the downloads capability, who confirms the save. On
+   GitHub Pages, or a file opened on a Chromebook, it is a plain download.
+   Resolves true if the file went out (as far as the page can tell).     */
+async function downloadText(text, name, type){
+  if(window.claude && typeof window.claude.use === "function"){
+    let d = null;
+    try{ d = await window.claude.use("downloads"); }catch(e){}
+    if(d){
+      try{ await d.save({ filename:name, data:text }); return true; }
+      catch(e){ return false; }
+    }
+  }
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return true;
+}
+const safeName = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "class";
+function playersFile(list, name){
+  const players = list.map(s => Object.assign(JSON.parse(JSON.stringify(s.p)), { code:s.code }));
+  return downloadText(JSON.stringify({ app:"multiplication-dash", v:1, date:today(),
+                                sig:sigOf(players), data:{ players } }, null, 1),
+               name || ("multiplication-dash_" + today() + ".json"), "application/json");
+}
+/* Load one file. here = a child loading their own progress onto this
+   device to play it; otherwise the students go to the teacher's list.
+   Returns how many students changed, -1 if it is not one of ours, -2 if it
+   was edited by hand, -3 if the child's code is already someone else's.  */
+let MERGED = "";
+function mergeFile(o, here){
+  if(!o || o.app !== "multiplication-dash" || !o.data || !Array.isArray(o.data.players)) return -1;
+  if(o.sig !== sigOf(o.data.players)) return -2;
+  let n = 0;
+  for(const q0 of o.data.players){
+    if(!q0 || !q0.id) continue;
+    const code = String(q0.code || "").toUpperCase();
+    const q = normP(q0); delete q.code;
+    MERGED = code;
+    const at = Object.keys(DB.players).find(c => DB.players[c].id === q.id);
+    if(at){                                       // already a player on this device
+      if(progScore(q) > progScore(DB.players[at])){ DB.players[at] = q; n++; }
+      continue;
+    }
+    if(here){
+      if(!/^[A-Z0-9]{3}$/.test(code)) continue;
+      if(DB.players[code] && realP(DB.players[code])) return -3;
+      DB.players[code] = q; delete DB.roster[q.id]; n++;
+      continue;
+    }
+    const r = DB.roster[q.id];
+    if(!r || progScore(q) > progScore(r)){ q.code = code; DB.roster[q.id] = q; n++; }
+  }
+  save(); return n;
+}
+function csvFile(list, tag){
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ["colCode","colName","colCls","colSheet","best","colRuns","colWins",
+                "answers","accuracy","colWeak"].map(k => t(k));
+  const rows = list.map(s => { const n = stuNums(s.p);
+    return [s.code, s.p.name || "", s.p.cls ? clsLabel(s.p.cls) : "",
+            t("lv")[s.p.unlocked|0].n, s.p.best|0, s.p.runs|0, s.p.wins|0,
+            n.seen, n.acc === null ? "" : n.acc + "%", n.weak.join(", ")]; });
+  downloadText("\ufeff" + [head, ...rows].map(r => r.map(esc).join(",")).join("\n"),
+               "multiplication-dash_" + safeName(tag) + "_" + today() + ".csv", "text/csv");
+}
+
+/* ---------- the sign-in screen ----------
+   One screen, several modes: login, adult (the multiplication before an
+   account is made), set (a new account), forgot, reset (new password) and
+   admingen (makes ADMIN_KEY).                                          */
+let TPW = { mode:"login", ch:0, q:"", tid:null }, LOGIN_CB = null, LOGIN_BACK = null;
+function needLogin(cb, back){
+  if(SESS) return cb();
+  LOGIN_CB = cb; LOGIN_BACK = back || null; tpwShow("login");
+}
+function tpwShow(mode, opt){
+  TPW = Object.assign({ mode, ch:0, q:"", next:null, tid:TPW.tid }, opt || {});
+  const a = byId("tpwA"), b = byId("tpwB"), n = byId("tpwN"), sel = byId("tpwSel"), TT = DB.teachers;
+  for(const x of [a,b,n]) x.value = "";
+  byId("tpwOut").hidden = true; tpwMsg("");
+  sel.textContent = "";
+  for(const x of TT){ const o = document.createElement("option"); o.value = x.id; o.textContent = tName(x); sel.appendChild(o); }
+  if(TPW.tid && TT.some(x => x.id === TPW.tid)) sel.value = TPW.tid;
+  const chal = mode === "adult" || mode === "forgot";
+  if(chal){
+    const x = 213 + Math.floor(rnd()*277), y = 23 + Math.floor(rnd()*27);
+    TPW.ch = x*y; TPW.q = x + " × " + y;
+  }
+  sel.hidden = !((mode === "login" || mode === "forgot") && TT.length);
+  n.hidden = mode !== "set";
+  b.hidden = !(mode === "set" || mode === "reset" || mode === "admingen");
+  a.type = chal ? "text" : "password"; a.inputMode = chal ? "numeric" : "text";
+  byId("tpwNew").hidden = mode !== "login";
+  byId("tpwForgot").hidden = !(mode === "login" && TT.length);
+  tpwText();
+  show("tpw");
+  setTimeout(() => (mode === "set" ? n : a).focus({ preventScroll:true }), 30);
+}
+function tpwText(){
+  const m = TPW.mode, chal = m === "adult" || m === "forgot";
+  byId("tpwH").textContent = t(m === "admingen" ? "admGenH" : "tpwH");
+  byId("tpwNote").textContent = chal ? tf("tpwAdult", { q:TPW.q })
+    : m === "login" ? t(DB.teachers.length ? "tpwLogin" : "tpwNoT")
+    : m === "set" ? t("tpwSet") : m === "reset" ? t("tpwNewPw") : t("admGenNote");
+  byId("tpwN").placeholder = t("phName");
+  byId("tpwA").placeholder = chal ? t("phAnswer") : t("phPw");
+  byId("tpwB").placeholder = t("phPw2");
+  byId("tpwA").setAttribute("aria-label", byId("tpwA").placeholder);
+  byId("tpwB").setAttribute("aria-label", t("phPw2"));
+  byId("tpwN").setAttribute("aria-label", t("phName"));
+  byId("tpwGo").textContent = t(m === "login" ? "tpwGo" : "tpwOk");
+}
+function tpwMsg(txt, bad){
+  const el = byId("tpwMsg"); el.textContent = txt; el.className = "msg" + (bad ? " bad" : "");
+}
+function tpwClose(){
+  const back = LOGIN_BACK, wasGen = TPW.mode === "admingen";
+  LOGIN_CB = null; LOGIN_BACK = null;
+  if(wasGen){ history.replaceState(null, "", location.pathname + location.search); toMenu(); return; }
+  if(back) back(); else toMenu();
+}
+function login(sess){
+  SESS = sess; SFX.good(1);
+  const f = LOGIN_CB; LOGIN_CB = null; LOGIN_BACK = null;
+  if(f) f(); else showTeach();
+}
+async function tpwOk(){
+  const a = byId("tpwA").value, b = byId("tpwB").value, m = TPW.mode;
+  const bad = k => { tpwMsg(t(k), true); SFX.shield(); };
+  if(m === "adult" || m === "forgot"){
+    if(parseInt(a, 10) !== TPW.ch) return bad("tpwChalBad");
+    if(m === "forgot") TPW.tid = byId("tpwSel").value;
+    return tpwShow(TPW.next || (m === "forgot" ? "reset" : "set"), { tid:TPW.tid });
+  }
+  if(m === "set" || m === "reset" || m === "admingen"){
+    if(m === "set" && !byId("tpwN").value.trim()) return bad("tpwNeedName");
+    if(a.length < 4) return bad("tpwShort");
+    if(a !== b) return bad("tpwDiff");
+    if(m === "admingen"){
+      if(!(window.crypto && crypto.subtle)) return bad("admNoCrypto");
+      const salt = hex(crypto.getRandomValues(new Uint8Array(16))), it = 210000;
+      const h = await pbkdf2(a, salt, it), out = byId("tpwOut");
+      out.hidden = false; out.value = "pbkdf2$" + it + "$" + salt + "$" + h; out.select();
+      tpwMsg(t("admGenOut")); return;
+    }
+    const sd = Math.floor(rnd()*1e9);
+    if(m === "set"){
+      const x = { id:rid("t"), name:byId("tpwN").value.trim().slice(0,30), s:sd, h:pwHash(a, sd), classes:[] };
+      DB.teachers.push(x); save(); return login({ role:"teacher", tid:x.id });
+    }
+    const x = DB.teachers.find(y => y.id === TPW.tid);
+    if(!x) return bad("pinBad");
+    x.s = sd; x.h = pwHash(a, sd); save(); return login({ role:"teacher", tid:x.id });
+  }
+  // signing in: the admin first (the same password on every device), then the teacher picked
+  if(await isAdminPw(a)) return login({ role:"admin" });
+  const x = DB.teachers.find(y => y.id === byId("tpwSel").value);
+  if(!x) return bad("pinBad");
+  if(!x.h){ TPW.tid = x.id; return tpwShow("adult", { next:"reset", tid:x.id }); }  // reset by the admin
+  if(pwHash(a, x.s) !== x.h) return bad("pinBad");
+  login({ role:"teacher", tid:x.id });
+}
+
+/* ---------- the teacher panel ---------- */
+function mk(tag, cls, key, vars){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(key) e.textContent = vars ? tf(key, vars) : t(key);
+  if(tag === "button") e.type = "button";
+  return e;
+}
+function sect(key){ const d = mk("div", "sectlabel", key); return d; }
+// a button that has to be pressed twice, a few seconds apart at most
+function armBtn(btn, key, fn){
+  const label = btn.textContent;
+  btn.addEventListener("click", () => {
+    if(ARM[key] && Date.now() - ARM[key] < 4000){ ARM[key] = 0; fn(); return; }
+    ARM[key] = Date.now(); btn.textContent = t("sure");
+    setTimeout(() => { if(btn.isConnected) btn.textContent = label; }, 4000);
+  });
+}
+function clsSelect(withNone, val){
+  const sel = document.createElement("select");
+  const opts = myClasses().map(c => [c.code, clsLabel(c.code)]);
+  if(withNone) opts.push(["", t("clsNoClass")]);
+  for(const [v, txt] of opts){ const o = document.createElement("option"); o.value = v; o.textContent = txt; sel.appendChild(o); }
+  if(val != null && [...sel.options].some(o => o.value === val)) sel.value = val;
+  return sel;
+}
+function openPanel(){ needLogin(showTeach, toSettings); }
+function closeTeach(){ SESS = null; EDIT = null; toSettings(); }
+function showTeach(){
+  if(!SESS) return openPanel();
+  G.mode = "menu"; musicStop();
+  const box = byId("teachBody"), y0 = byId("teach").scrollTop;
+  box.textContent = "";
+  /* who is signed in */
+  {
+    const d = mk("div", "sess"), who = mk("b");
+    who.textContent = isAdm() ? t("sessA") : tf("sessT", { n:tName(curT()) });
+    const out = mk("button", "link", "logout"); out.id = "logoutBtn"; out.onclick = closeTeach;
+    d.append(who, out);
+    if(!isAdm()){
+      const cp = mk("button", "link", "chPw");
+      cp.onclick = () => { LOGIN_CB = showTeach; LOGIN_BACK = showTeach; tpwShow("reset", { tid:SESS.tid }); };
+      d.append(cp);
+    }
+    box.appendChild(d);
+  }
+  /* students */
+  {
+    const sec = mk("div"); sec.style.cssText = "display:flex;flex-direction:column;gap:12px";
+    sec.appendChild(sect("stuH"));
+    const codes = myCodes();
+    const fl = mk("div", "addrow"), lab = mk("label", "minilbl", "clsShow");
+    const sel = document.createElement("select"); sel.id = "teachFilter"; lab.htmlFor = "teachFilter";
+    for(const [v, txt] of [["*", t("clsAll")], ...codes.map(c => [c, clsLabel(c)]),
+                           ...(isAdm() ? [["-", t("clsNoClass")]] : [])]){
+      const o = document.createElement("option"); o.value = v; o.textContent = txt; sel.appendChild(o);
+    }
+    sel.value = codes.includes(TF) || (TF === "-" && isAdm()) ? TF : "*"; TF = sel.value;
+    sel.onchange = () => { TF = sel.value; EDIT = null; showTeach(); };
+    fl.append(lab, sel); sec.appendChild(fl);
+    // a new student made by the teacher, playable on this device
+    if(!isAdm() && !myClasses().length) sec.appendChild(mk("p", "note", "noClsYet"));
+    else{
+      const nr = mk("div", "addrow");
+      const ci = document.createElement("input"); ci.type = "text"; ci.id = "stuCode"; ci.className = "code3";
+      ci.maxLength = 3; ci.placeholder = t("stuCodePh"); ci.setAttribute("aria-label", t("stuCodePh"));
+      const ni = document.createElement("input"); ni.type = "text"; ni.id = "stuName"; ni.maxLength = 24;
+      ni.placeholder = t("stuNamePh"); ni.setAttribute("aria-label", t("stuNamePh"));
+      const cs = clsSelect(isAdm(), TF !== "*" && TF !== "-" ? TF : null); cs.id = "stuCls";
+      cs.setAttribute("aria-label", t("colCls"));
+      const bt = mk("button", "btn", "stuAdd"); bt.id = "stuAdd";
+      const msg = mk("div", "msg bad"); msg.setAttribute("role", "status");
+      bt.onclick = () => {
+        const code = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if(code.length !== 3){ msg.textContent = t("stuCodeBad"); ci.focus(); return; }
+        if(DB.players[code] && realP(DB.players[code])){ msg.textContent = tf("stuCodeTaken", { c:code }); ci.focus(); return; }
+        DB.players[code] = Object.assign(newP(), { name:ni.value.trim().slice(0,24), cls:cs.value || null });
+        save(); EDIT = null; showTeach();
+      };
+      for(const x of [ci, ni]) x.addEventListener("keydown", e => { if(e.key === "Enter") bt.click(); });
+      nr.append(ci, ni, cs, bt); sec.append(nr, msg);
+    }
+    if(EDIT) stuEditor(sec);
+    const list = teachList();
+    if(!list.length) sec.appendChild(mk("p", "note", "noStudents"));
+    else{
+      const wrap = mk("div", "tablewrap"), tb = document.createElement("table");
+      tb.className = "stu";
+      const heads = ["colCode","colName","colCls","colSheet","best","colRuns","accuracy","colWeak"].map(k => t(k));
+      tb.innerHTML = "<thead><tr>" + heads.map(() => "<th></th>").join("") + "</tr></thead><tbody></tbody>";
+      [...tb.tHead.rows[0].cells].forEach((c,i) => { c.textContent = heads[i]; });
+      const body = tb.tBodies[0];
+      for(const s of list){
+        const r = document.createElement("tr"), n = stuNums(s.p);
+        const cell = (txt, cls) => { const d = document.createElement("td"); d.textContent = txt;
+          if(cls) d.className = cls; d.dataset.l = heads[r.cells.length]; r.appendChild(d); return d; };
+        const c0 = cell(s.code);
+        const eb = mk("button", "link ed", "edit"); eb.id = "ed-" + s.p.id;
+        eb.onclick = () => { EDIT = s.p.id; showTeach();
+          const e = byId("stuEd"); if(e) e.scrollIntoView({ block:"center" }); };
+        c0.appendChild(eb);
+        if(!s.here) c0.appendChild(mk("span", "away", "fromFile"));
+        cell(s.p.name || "—"); cell(s.p.cls ? clsLabel(s.p.cls) : "—");
+        cell(((s.p.unlocked|0) + 1) + "/" + LEVELS.length);
+        cell(String(s.p.best|0)); cell(String(s.p.runs|0));
+        cell(n.acc === null ? "—" : n.acc + "% (" + n.seen + ")",
+             n.acc === null ? "" : n.acc < 60 ? "lo" : n.acc >= 85 ? "hi" : "");
+        cell(n.weak.join(", ") || "—");
+        body.appendChild(r);
+      }
+      wrap.appendChild(tb); sec.appendChild(wrap);
+    }
+    const br = mk("div", "btnrow"); br.style.flexWrap = "wrap";
+    const fb = mk("button", "btn ghost", "factsBtn"); fb.id = "factsBtn";
+    fb.onclick = () => { renderStats(); show("stats"); };
+    const cb = mk("button", "btn ghost", "csvBtn"); cb.id = "csvBtn";
+    cb.onclick = () => csvFile(teachList(), filterName());
+    br.append(fb, cb); sec.appendChild(br);
+    if(list.length){
+      const ua = mk("button", "link", "unlockAll"); ua.id = "unlockAll";
+      armBtn(ua, "ua" + TF, () => {
+        for(const s of teachList()) s.p.unlocked = LEVELS.length - 1;
+        save(); showTeach();
+      });
+      const lw = mk("div", "links"); lw.appendChild(ua); sec.appendChild(lw);
+    }
+    box.appendChild(sec);
+  }
+  teachClasses(box);
+  /* files */
+  {
+    const d = mk("div", "box");
+    d.append(mk("h3", null, "bkH"), mk("p", "note", "bkNote"));
+    const br = mk("div", "btnrow"); br.style.flexWrap = "wrap";
+    const b1 = mk("button", "btn ghost", "bkSave"); b1.id = "bkSave";
+    b1.onclick = () => playersFile(teachList(), "multiplication-dash_" + safeName(filterName()) + "_" + today() + ".json");
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    inp.multiple = true; inp.hidden = true; inp.id = "bkFile";
+    const b2 = mk("button", "btn ghost", "bkLoad"); b2.id = "bkLoad"; b2.onclick = () => inp.click();
+    const msg = mk("div", "msg"); msg.id = "bkMsg"; msg.setAttribute("role", "status");
+    inp.onchange = async () => {
+      const fs = [...(inp.files || [])]; if(!fs.length) return;
+      let n = 0, bad = 0, tam = 0;
+      for(const f of fs){
+        let k = -1;
+        try{ k = mergeFile(JSON.parse(await f.text()), false); }catch(e){}
+        if(k === -2) tam++; else if(k < 0) bad++; else n += k;
+      }
+      inp.value = "";
+      msg.textContent = tf("bkOk", { n }) + (bad ? " " + tf("bkBadN", { n:bad }) : "") +
+                        (tam ? " " + tf("fileTamper", { n:tam }) : "");
+      if(n > 0) setTimeout(() => { if(!byId("teach").hidden) showTeach(); }, 1800);
+    };
+    br.append(b1, b2); d.append(br, inp, msg); box.appendChild(d);
+  }
+  if(isAdm()) adminBox(box);
+  show("teach");
+  byId("teach").scrollTop = y0;
+}
+function findStu(id){ return allStu().find(s => s.p.id === id) || null; }
+function stuEditor(host){
+  const s = findStu(EDIT);
+  if(!s || (!isAdm() && !(s.p.cls && myCodes().includes(s.p.cls)))){ EDIT = null; return; }
+  const q = s.p, d = mk("div", "box"); d.id = "stuEd";
+  const h = mk("h3"); h.textContent = s.code + (q.name ? " · " + q.name : ""); d.appendChild(h);
+  if(!s.here) d.appendChild(mk("p", "note", "fromFileNote"));
+  const row = (key, el) => { const p = mk("label", "edrow"); p.append(mk("span", null, key), el); d.appendChild(p); return el; };
+  const nm = document.createElement("input"); nm.type = "text"; nm.id = "edName"; nm.value = q.name || ""; nm.maxLength = 24;
+  row("colName", nm);
+  // a teacher moves students between their own classes; the admin anywhere, or out of all of them
+  const cs = clsSelect(isAdm(), q.cls || ""); cs.id = "edCls"; row("colCls", cs);
+  const sh = document.createElement("select"); sh.id = "edSheet";
+  LEVELS.forEach((L,i) => { const o = document.createElement("option"); o.value = i;
+    o.textContent = (i+1) + " · " + t("lv")[i].n; sh.appendChild(o); });
+  sh.value = q.unlocked|0; row("colSheet", sh);
+  const r1 = mk("div", "btnrow");
+  const sv = mk("button", "btn", "saveB"); sv.id = "edSave";
+  sv.onclick = () => {
+    q.name = nm.value.trim().slice(0,24);
+    q.cls = cs.value || (isAdm() ? null : q.cls);
+    q.unlocked = Math.max(0, Math.min(LEVELS.length-1, +sh.value|0));
+    save(); EDIT = null; showTeach();
+  };
+  const cl = mk("button", "btn ghost", "closeB"); cl.onclick = () => { EDIT = null; showTeach(); };
+  r1.append(sv, cl); d.appendChild(r1);
+  const r2 = mk("div", "links");
+  const rs = mk("button", "link danger", "resetP"); rs.id = "edReset";
+  armBtn(rs, "rs" + q.id, () => {
+    const keep = { id:q.id, name:q.name, cls:q.cls, shape:q.shape, col:q.col, code:q.code };
+    for(const k of Object.keys(q)) delete q[k];
+    Object.assign(q, newP(), keep);
+    if(s.here) delete q.code;
+    save(); showTeach();
+  });
+  const dl = mk("button", "link danger", "del"); dl.id = "edDel";
+  armBtn(dl, "dl" + q.id, () => {
+    if(s.here){ delete DB.players[s.code]; if(DB.who === s.code) DB.who = ""; }
+    delete DB.roster[q.id];
+    EDIT = null; save(); showTeach();
+  });
+  r2.append(rs, dl); d.appendChild(r2);
+  host.appendChild(d);
+}
+function teachClasses(box){
+  const sec = mk("div"); sec.style.cssText = "display:flex;flex-direction:column;gap:12px";
+  sec.append(sect("clsMine"), mk("p", "note", "clsMineNote"));
+  const all = allStu();
+  for(const k of myClasses()){
+    const code = k.code, list = all.filter(s => s.p.cls === code), d = mk("div", "box");
+    const h = mk("h3"); h.textContent = k.name;
+    const cd = mk("span", "clscode"); cd.textContent = fmtCls(code); h.appendChild(cd);
+    if(isAdm() && k.owner){ h.appendChild(mk("small", null, "ownerL", { n:tName(k.owner) })); }
+    const r = mk("div", "btnrow"); r.style.flexWrap = "wrap";
+    const b1 = mk("button", "btn ghost", "clsCopy");
+    b1.onclick = () => playersFile(list, "multiplication-dash_" + code + "_" + today() + ".json");
+    const b2 = mk("button", "btn ghost", "csvBtn"); b2.onclick = () => csvFile(list, k.name + "-" + code);
+    r.append(b1, b2);
+    const b3 = mk("button", "link danger", "clsDel");
+    armBtn(b3, "cd" + code, () => {
+      if(k.owner) k.owner.classes = k.owner.classes.filter(c => c.code !== code);
+      else DB.classes = DB.classes.filter(c => c.code !== code);
+      save(); showTeach();
+    });
+    const lw = mk("div", "links"); lw.appendChild(b3);
+    d.append(h, mk("p", "note", "clsCount", { n:list.length }), r, lw);
+    sec.appendChild(d);
+  }
+  const nr = mk("div", "addrow");
+  const inp = document.createElement("input"); inp.type = "text"; inp.id = "newCls"; inp.maxLength = 24;
+  inp.placeholder = t("clsNewPh"); inp.setAttribute("aria-label", t("clsNewPh"));
+  const bc = mk("button", "btn", "clsCreate"); bc.id = "clsCreate";
+  bc.onclick = () => {
+    const nm = inp.value.trim().slice(0,24); if(!nm){ inp.focus(); return; }
+    const c = { code:newClsCode(), name:nm }, x = curT();
+    if(x) x.classes.push(c); else DB.classes.push(c);
+    save(); showTeach();
+  };
+  inp.addEventListener("keydown", e => { if(e.key === "Enter") bc.click(); });
+  nr.append(inp, bc); sec.appendChild(nr);
+  box.appendChild(sec);
+}
+function adminBox(box){
+  const sec = mk("div"); sec.style.cssText = "display:flex;flex-direction:column;gap:12px";
+  sec.appendChild(sect("admH"));
+  {
+    const d = mk("div", "box");
+    d.append(mk("h3", null, "testH"), mk("p", "note", "testNote"));
+    const pl = mk("button", "btn", "testPlay"); pl.id = "testPlay";
+    pl.onclick = () => {
+      DB.who = TEST_CODE; profOf(TEST_CODE).unlocked = LEVELS.length - 1;
+      save(); SESS = null; EDIT = null; startRun(false);
+    };
+    d.appendChild(pl); sec.appendChild(d);
+  }
+  {
+    const d = mk("div", "box"); d.appendChild(mk("h3", null, "teachersH"));
+    if(!DB.teachers.length) d.appendChild(mk("p", "note", "tpwNoT"));
+    for(const x of DB.teachers){
+      const p = mk("div", "links"); p.style.justifyContent = "flex-start";
+      const b = mk("b"); b.textContent = tName(x);
+      const cl = mk("span", "note"); cl.textContent = x.classes.map(c => c.name + " (" + fmtCls(c.code) + ")").join(", ");
+      p.append(b, cl);
+      if(x.h){
+        const rs = mk("button", "link", "tReset");
+        armBtn(rs, "tr" + x.id, () => { x.h = null; save(); showTeach(); });
+        p.appendChild(rs);
+      }else p.appendChild(mk("small", "note", "tResetDone"));
+      const dl = mk("button", "link danger", "tDel");
+      armBtn(dl, "td" + x.id, () => { DB.teachers = DB.teachers.filter(y => y !== x); save(); showTeach(); });
+      p.appendChild(dl); d.appendChild(p);
+    }
+    sec.appendChild(d);
+  }
+  {
+    const d = mk("div", "box"); d.appendChild(mk("p", "note", "wipeAllNote"));
+    const w = mk("button", "link danger", "resetData"); w.id = "wipeAll";
+    armBtn(w, "wipeAll", () => {
+      const keep = { teachers:DB.teachers, classes:DB.classes, v25:DB.v25, v26:DB.v26 };
+      for(const k of ["lang","level","name",...SETTING_KEYS]) keep[k] = DB[k];
+      DB = Object.assign(blank(), keep); save(); renderLevels(); showTeach();
+    });
+    const lw = mk("div", "links"); lw.style.justifyContent = "flex-start"; lw.appendChild(w);
+    d.appendChild(lw); sec.appendChild(d);
+  }
+  box.appendChild(sec);
+}
+
+/* ---------- the class code on the Who is playing? screen ---------- */
+function whoMsg(txt, bad){ const el = byId("whoMsg"); el.textContent = txt; el.className = "msg" + (bad ? " bad" : ""); }
+// put the class typed on the screen onto the player; false if it is not a class code
+function applyWhoClass(q){
+  const c = normCls(byId("whoCls").value);
+  if(c && c.length < 4){ whoMsg(t("clsBadCode"), true); SFX.shield(); byId("whoCls").focus(); return false; }
+  q.cls = c || null;
+  if(c) DB.lastCls = fmtCls(c);
+  return true;
+}
+/* #admin at the end of the address opens the maker of ADMIN_KEY, once the
+   start screen is up */
+setInterval(() => {
+  if(location.hash === "#admin" && byId("tpw").hidden && !byId("menu").hidden)
+    tpwShow("admingen");
+}, 500);
+
 /* ------------------------------ input ------------------------------ */
 const JUMPKEYS = [" ","spacebar","w","arrowup"];
 document.addEventListener("keydown", e => {
-  if(e.target && e.target.tagName === "INPUT") return;
+  if(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){
+    if(e.key === "Escape" && !byId("tpw").hidden){ e.preventDefault(); tpwClose(); }
+    return;
+  }
   const k = e.key.toLowerCase();
   if(k === "escape"){
     // mid-run Esc stops the clock rather than binning the run
@@ -4681,9 +5540,11 @@ document.addEventListener("keydown", e => {
        G.mode === "clear" || G.mode === "final"){
       e.preventDefault(); G.celeb = null; G.conf.length = 0; toMenu(); return;
     }
-    if(!document.getElementById("hof").hidden){ toMenu(); return; }
+    if(!byId("tpw").hidden){ tpwClose(); return; }
+    if(!byId("teach").hidden){ closeTeach(); return; }
+    if(!document.getElementById("hof").hidden){ SESS = null; toMenu(); return; }
     if(!document.getElementById("who").hidden){ toMenu(); return; }
-    if(!document.getElementById("stats").hidden){ toSettings(); return; }
+    if(!document.getElementById("stats").hidden){ showTeach(); return; }
     if(!document.getElementById("settings").hidden){ toMenu(); return; }
     return;
   }
@@ -4760,8 +5621,15 @@ function wire(){
   document.getElementById("gear").addEventListener("click", toSettings);
   document.getElementById("btnPlay").addEventListener("click", toWho);
   document.getElementById("btnSetBack").addEventListener("click", toMenu);
-  document.getElementById("btnStats").addEventListener("click", () => { renderStats(); show("stats"); });
-  document.getElementById("btnStatsBack").addEventListener("click", toSettings);
+  document.getElementById("btnStats").addEventListener("click", openPanel);
+  document.getElementById("btnStatsBack").addEventListener("click", showTeach);
+  byId("teachClose").addEventListener("click", closeTeach);
+  byId("tpwGo").addEventListener("click", tpwOk);
+  byId("tpwCancel").addEventListener("click", tpwClose);
+  byId("tpwForgot").addEventListener("click", () => tpwShow("forgot", { tid:byId("tpwSel").value }));
+  byId("tpwNew").addEventListener("click", () => tpwShow("adult", { next:"set" }));
+  for(const id of ["tpwA","tpwB","tpwN"])
+    byId(id).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); tpwOk(); } });
 
   document.getElementById("setLang").addEventListener("click", e => {
     const b = e.target.closest("button"); if(!b) return;
@@ -4809,26 +5677,6 @@ function wire(){
       navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt,done));
     else fallbackCopy(txt,done);
   });
-  const resetBtn = document.getElementById("btnReset");
-  let armed = false, armTimer = null;
-  resetBtn.addEventListener("click", () => {
-    if(!armed){
-      armed = true; resetBtn.textContent = t("confirmReset");
-      resetBtn.style.borderColor = "var(--red)"; resetBtn.style.color = "var(--red)";
-      armTimer = setTimeout(() => { armed = false; resetBtn.textContent = t("resetData");
-        resetBtn.style.borderColor = ""; resetBtn.style.color = ""; }, 3500);
-      return;
-    }
-    clearTimeout(armTimer); armed = false;
-    const keep = { lang:DB.lang, level:DB.level, mode:DB.mode, ans:DB.ans, speed:DB.speed,
-                   plat:DB.plat, obst:DB.obst, jumpFail:DB.jumpFail, lives:DB.lives,
-                   startLane:DB.startLane, stageEvery:DB.stageEvery,
-                   sound:DB.sound, name:DB.name, pencil:DB.pencil };
-    DB = Object.assign(blank(), keep); save();
-    resetBtn.textContent = t("resetData");
-    resetBtn.style.borderColor = ""; resetBtn.style.color = "";
-    renderStats(); renderLevels();
-  });
   document.getElementById("btnAgain").addEventListener("click", () => startRun(false));
   document.getElementById("btnDefaults").addEventListener("click", () => {
     const d = blank();
@@ -4839,9 +5687,35 @@ function wire(){
     setTimeout(() => { b.textContent = t("restoreDefaults"); }, 1600);
   });
   document.getElementById("btnHof").addEventListener("click", toHof);
-  document.getElementById("btnHofBack").addEventListener("click", toMenu);
+  document.getElementById("btnHofBack").addEventListener("click", () => { SESS = null; toMenu(); });
+  // a child hands their progress in, or carries it to another device
+  byId("btnMine").addEventListener("click", () => {
+    const code = codeBuf.join(""), q = profOf(code);
+    if(!applyWhoClass(q)) return;
+    save();
+    if(!realP(q) || !((q.runs|0) || Object.keys(q.facts).length)){ whoMsg(t("mineNone"), true); return; }
+    playersFile([{ p:q, code }], "multiplication-dash_" + code + "_" + (q.cls || "no-class") + ".json")
+      .then(sent => { if(sent) whoMsg(t("mineSent")); });
+  });
+  byId("btnLoadMine").addEventListener("click", () => byId("mineFile").click());
+  byId("mineFile").addEventListener("change", async () => {
+    const f = byId("mineFile").files[0]; if(!f) return;
+    let k = -1;
+    try{ k = mergeFile(JSON.parse(await f.text()), true); }catch(e){}
+    byId("mineFile").value = "";
+    if(k === -2) whoMsg(tf("fileTamper", { n:1 }), true);
+    else if(k === -3) whoMsg(tf("mineTaken", { c:MERGED }), true);
+    else if(k < 0) whoMsg(t("fileBad"), true);
+    else{
+      const c = MERGED.split("");
+      if(c.length === 3 && c.every(ch => CODE_CHARS.includes(ch))) codeBuf = c;
+      whoShown = ""; renderCode(); whoMsg(tf("mineLoaded", { c:MERGED }));
+    }
+  });
   document.getElementById("btnWhoBack").addEventListener("click", toMenu);
   document.getElementById("btnGo").addEventListener("click", () => {
+    const q0 = profOf(codeBuf.join(""));
+    if(!applyWhoClass(q0)) return;
     DB.who = codeBuf.join(""); const q = prof();
     DB.level = Math.min(+DB.level, q.unlocked|0);
     // starting over is a choice: it clears the stage you had banked, so the
@@ -4850,6 +5724,7 @@ function wire(){
     G.resume = null; startRun(false);
   });
   document.getElementById("btnResume").addEventListener("click", () => {
+    if(!applyWhoClass(profOf(codeBuf.join("")))) return;
     DB.who = codeBuf.join(""); const q = prof();
     DB.level = Math.min(+DB.level, q.unlocked|0);
     const sv = q.saved; if(!sv) return;
@@ -4876,24 +5751,12 @@ function wire(){
   document.getElementById("btnBrkQuit").addEventListener("click", toMenu);
   document.getElementById("btnSaveQuit").addEventListener("click", () => { saveRun(); toMenu(); });
   document.getElementById("btnJustQuit").addEventListener("click", toMenu);
-  document.getElementById("btnTeach").addEventListener("click", () => {
-    const el = document.getElementById("teachPin");
-    if(el.value === TEACH_PIN){
-      teachOn = true; document.getElementById("teachTools").hidden = false;
-      el.value = ""; renderHof();
-    }else{
-      el.value = ""; el.placeholder = t("wrongPin");
-      setTimeout(() => { el.placeholder = ""; }, 1800);
-    }
-  });
-  document.getElementById("btnWipe").addEventListener("click", () => {
-    DB.hof.length = 0; save(); renderHof();
-  });
-  document.getElementById("btnUnlockAll").addEventListener("click", () => {
-    for(const k in DB.players) DB.players[k].unlocked = LEVELS.length - 1;
-    prof().unlocked = LEVELS.length - 1; save(); renderLevels();
-    const b = document.getElementById("btnUnlockAll");
-    b.textContent = t("copied"); setTimeout(() => { b.textContent = t("unlockAll"); }, 1400);
+  // a teacher signs in to tidy the board: their own classes, or all of it for the admin
+  byId("btnTeach").addEventListener("click", () => needLogin(() => {
+    teachOn = true; byId("teachTools").hidden = false; renderHof(); show("hof");
+  }, () => show("hof")));
+  byId("btnWipe").addEventListener("click", () => {
+    DB.hof = DB.hof.filter(r => !canEditHof(r)); save(); renderHof();
   });
   document.getElementById("btnWinMenu").addEventListener("click", toMenu);
   document.addEventListener("pointerdown", audioBoot, { once:true });
