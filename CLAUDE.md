@@ -1,0 +1,199 @@
+# Multiplication Dash — working notes
+
+Read this before changing anything. It is not a description of the code; it
+is the set of decisions that the code already encodes, written down so they
+do not get re-litigated or quietly undone. The game is for a real primary
+classroom (SFUSD, grades 3–6, shared Chromebooks), and most of these rules
+exist because the alternative was tried and was worse.
+
+---
+
+## The one rule above all others
+
+**A child must never be able to pass a fork without doing the multiplication.**
+
+The track splits three ways, each lane labelled with a number, and only the
+lane with the right answer stays open. There is no way to jump the barrier,
+no way to squeeze past, no lane that is safe by default. If a change makes
+guessing viable, the change is wrong, however good it looks.
+
+Consequences that are easy to break by accident:
+
+- The right answer sits on the top / middle / bottom lane at roughly
+  35 / 30 / 35 %, so a child who always picks one lane does no better than
+  chance. `LANE_ODDS` holds this; `test/i18n.js` does not guard it, so if
+  you touch lane selection, measure the distribution again.
+- Wrong answers are never equal to the right one and never repeat within a
+  fork.
+- The **SMUDGED** pickup, which fogs the page, is forbidden from drawing
+  over a lane's number. `drawSmudge()` keeps clear of every rect that
+  `drawSign()` recorded in `SIGNS` this frame. Blotting out the numbers
+  would turn the fork into a coin flip.
+
+## The second rule
+
+**Everything the generator makes can be got past.** Not "usually". Every
+obstacle shape at every speed, and every whole stretch at every tier and
+stage. This is what `npm run test:solvable` proves, by searching the real
+physics for a route.
+
+The proof is deliberately stricter than the game: the searcher **removes
+every pickup** before it starts. A route that only works because you caught
+a big-jump token is not a route. This is also why the "no items" setting is
+safe, and why a speed pickup cannot break a stretch that was already drawn
+(see *the time-rescale trick* below).
+
+**When the searcher says a stretch is impossible, suspect the searcher
+first.** It has lied twice, and both times cost hours:
+
+1. The memo key was too coarse, so a state reached down a losing branch
+   blocked the winning branch that quantised to the same key.
+2. `snap()` / `put()` did not restore everything a pickup had changed, so
+   backtracking resumed with corrupted physics.
+
+`npm run diagnose` exists for exactly this moment: it finds a stretch the
+searcher rejects and throws thousands of randomly-played attempts at it. If
+random play gets through, the bug is in `__stateKey` / `snap` / `put`, not
+in the generator. Fix the measuring tool before you touch the thing being
+measured.
+
+## The third rule
+
+**The platforming has to matter.** Ramps, orbs, pads and platforms are
+load-bearing, not decoration. `test/solvable.js` proves a route exists;
+what keeps the route *interesting* is that removing a mechanic should make
+the shape that uses it impossible. If you add a mechanic, add a stretch
+that genuinely needs it.
+
+---
+
+## Physics you must not break
+
+```
+GRAV = 2050   JUMPV = 640   BOOSTV = 1030
+AIRTIME = 2*JUMPV/GRAV  ≈ 0.6244 s    one hold-to-jump cycle
+CYCLE() = G.V * AIRTIME               one jump's worth of ground
+```
+
+**Every obstacle is measured in CYCLEs, never in pixels.** A gap is "1.1
+cycles wide", not "370px wide". That is what lets the same geometry work at
+all ten speeds. If you write a pixel constant into a pattern, it will be
+unfair at one end of the speed range and trivial at the other.
+
+**The time-rescale trick.** Two dials that pickups turn, written so the
+level cannot break underneath them:
+
+```
+timeK : scroll ×k, jump speed ×k, gravity ×k²
+        → jump distance and height are EXACTLY unchanged; only the clock moves
+hopK  : speed ×h, gravity ×h
+        → airtime unchanged, height ×h
+```
+
+This is why SLOW-MO and SPEED UP can be handed out mid-stretch without
+making an already-drawn gap unjumpable. Keep the exponents. `jv()`, `gv()`
+and `bv()` are the only places jump physics should read these.
+
+**Gravity inversion.** `G.gdir` is +1 or −1 and every landing and collision
+test is written as `edge = G.y + gd*SZ/2`. Do not special-case "upside
+down" anywhere new; generalise instead.
+
+**Terrain.** Flat plateaus joined by ramps; `UPSLOPE = 0.42`,
+`DOWNSLOPE = 0.85` (falling is free, climbing is not). Every pattern sits on
+flat ground so its geometry still holds, and the height only changes in the
+gaps between patterns. The run-up a shape is owed must be *level* ground —
+a ramp ending on its doorstep means cresting a hill with the obstacle
+already in your face. Stretches start and end level because the fork after
+them fans out from a fixed height.
+
+---
+
+## Things that look like bugs and are not
+
+- **`window.G` is undefined.** The game is one plain `<script>`, so its
+  top-level `const`s are script-scoped and never land on `window`. Inside
+  `page.evaluate()` refer to `G`, `DB`, `ctx` by bare name. Only
+  `__solvePattern` / `__solveChunk` are hung off `window`.
+- **The pencil effect is screen-space gradient paint**, not offscreen
+  masking. The masking version cost 4.6 ms a frame; this one costs 0.2 ms.
+  It uses a module-global `FA` plus `ctx.globalAlpha`, which is why the
+  next item matters so much.
+- **Early `return` in a draw function is how the smearing bug happened.**
+  Three obstacle painters bailed out leaving `globalAlpha < 1`, so the next
+  frame's wipe was translucent and frames piled up. At speed the page
+  smeared sideways and it was reported as "the game is hard to move
+  through" — it read as physics, not painting. If you add an early return
+  to a painter, reset `FA = 1; ctx.globalAlpha = 1;` before it and run
+  `npm run test:render`.
+- **Frame rate.** A school Chromebook on battery drops to 30 fps without
+  warning. `test/terrain.js` plays the same stretch at 30, 60 and 120 and
+  requires the same outcome. Trajectories are allowed to differ (a pad
+  fires on the frame you cross it); outcomes are not.
+
+---
+
+## Design decisions, and why
+
+**Pickups are deliberately hard to read.** Eighteen of them, each a distinct
+drawing, all in the same ink on the same paper. There is no green-for-good,
+red-for-bad colour code — on purpose, so children have to look at the
+drawing and think, rather than pattern-match on colour. The shapes of the
+frames (round, hex, square, diamond, scalloped) are mixed across good and
+bad; `TOKEN_FRAMES` carries a comment saying not to tidy them. Do not tidy
+them. The HUD strip *does* colour the name after you pick something up —
+that is feedback, not a tell, because by then the choice is made.
+
+**One key.** Space does everything: jump, fire an orb, cycle lanes at a
+fork. Arrows and pointer work too, but nothing in the game may *require*
+them. The start screen promises this.
+
+**English by default, Spanish one switch away.** Both dictionaries must
+carry the same keys; `npm run test:i18n` enforces it.
+
+**Everything is local.** `localStorage` under `mdash.v4`, keyed by a
+three-character player code. No server, no account, no data leaves the
+Chromebook. Thirty children share one machine and stay separate. Teacher
+PIN for the Hall of Fame editor is `6565`.
+
+**Difficulty comes from the repertoire, not from shaving the safety
+margin.** Cutting the run-up at Hard was tried and made shapes unfair
+rather than hard; it was reverted. Hard differs by *what* can appear, how
+long chains run, and how much rest there is between trouble spots.
+
+---
+
+## Layout
+
+```
+index.html              built — this is what GitHub Pages serves. Do not edit.
+src/mdash-body.html     the game. One file. Edit this.
+build.py                src → index.html. Run after every edit.
+test/                   the four guards, plus diagnose
+screenshots/            for the README
+```
+
+`src/mdash-body.html` has **no** `<!doctype>`, `<html>`, `<head>` or
+`<body>`. That is not an oversight: published as a Claude artifact, the
+runtime supplies the skeleton. `build.py` adds one for the standalone page
+and refuses to run if the source has grown a skeleton of its own.
+
+To publish as an artifact, upload `src/mdash-body.html` as-is.
+To publish to the web, commit `index.html`.
+
+## Working method
+
+Every claim in this project has been measured, and **the measuring tool is
+treated as the prime suspect**. More bugs have been found in the tests than
+in the game. When a test disagrees with your intuition, write a second test
+that measures the same thing a different way before believing either. When
+a test passes suspiciously easily, check it is asserting what you think —
+one earlier harness measured spike spacing *within* a pattern when the
+question was rest *between* patterns, and happily reported that two
+difficulty tiers were identical.
+
+```
+npm install
+npm test          # ~1 minute: all four guards
+npm run test:quick
+npm run diagnose  # when solvable.js fails
+```

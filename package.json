@@ -1,0 +1,20 @@
+{
+  "name": "multiplication-dash",
+  "version": "2.5.0",
+  "private": true,
+  "description": "A Geometry-Dash-style multiplication practice game for primary classrooms.",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "npm run build && node test/solvable.js && node test/terrain.js && node test/i18n.js && node test/render.js",
+    "test:solvable": "node test/solvable.js",
+    "test:terrain": "node test/terrain.js",
+    "test:i18n": "node test/i18n.js",
+    "test:render": "node test/render.js",
+    "test:quick": "npm run build && REPS=4 node test/solvable.js && REPS=3 node test/terrain.js && node test/i18n.js",
+    "diagnose": "node test/diagnose.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
