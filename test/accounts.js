@@ -149,7 +149,7 @@ const { withGame, report } = require("./_harness");
     ok(await ev(() => !!document.getElementById("testPlay")), "the admin has no test game");
     await ev(() => { document.getElementById("testPlay").click(); });
     await page.waitForTimeout(200);
-    ok(await ev(() => DB.who === TEST_CODE && prof().unlocked === LEVELS.length-1),
+    ok(await ev(() => DB.who === TEST_CODE && prof().unlocked === NSHEET-1),
        "the test game is not the hidden player with every sheet open");
     ok(await ev(() => recordHof(true) === 0 && !DB.hof.some(r => r.who === TEST_CODE)),
        "a test run reached the Hall of Fame");
@@ -190,6 +190,42 @@ const { withGame, report } = require("./_harness");
     await page.waitForFunction(() => !document.getElementById("teach").hidden, null, { timeout:15000 }).catch(() => {});
     ok(await ev(() => SESS && SESS.tid === "tOther"), "the right teacher password did not get in");
     await ev(() => closeTeach());
+
+    // ---- the class link: the teacher's settings travel to a child's fresh browser ----
+    const link = await ev(() => {
+      DB.level = CUSTOM; DB.tables = [4, 9]; DB.tmax = 12; DB.op = "div"; DB.ans = 9.5; DB.speed = 3;
+      save();
+      return classLink("KTP482", "4B & friends");
+    });
+    ok(link.startsWith("https://intheguetto-netizen.github.io/multiplication-dash/#c=KTP482"),
+       "the class link does not point at the public game: " + link.slice(0, 80));
+    // a context of its own: nothing the teacher's page saved can leak into it
+    const freshCtx = await page.context().browser().newContext();
+    const fresh = await freshCtx.newPage();
+    const pageErrs = [];
+    fresh.on("pageerror", e => pageErrs.push(e.message));
+    await fresh.goto(page.url().split("#")[0] + "#" + link.split("#")[1]);
+    await fresh.waitForFunction(() => typeof window.__solveChunk === "function", null, { timeout:20000 });
+    facts.link = await fresh.evaluate(() => ({
+      cls: DB.lastCls, level: DB.level, tables: DB.tables.join("."), tmax: DB.tmax, op: DB.op,
+      ans: DB.ans, speed: DB.speed, hashLeft: location.hash,
+      banner: !document.getElementById("joinMsg").hidden &&
+              document.getElementById("joinMsg").textContent }));
+    ok(facts.link.cls === "KTP-482", "the class link did not bring the class code");
+    ok(facts.link.level === 5 && facts.link.tables === "4.9" && facts.link.tmax === 12 &&
+       facts.link.op === "div" && facts.link.ans === 9.5 && facts.link.speed === 3,
+       "the class link did not bring the teacher's settings: " + JSON.stringify(facts.link));
+    ok(facts.link.hashLeft === "", "the class link stays in the address bar");
+    ok(/4B & friends/.test(facts.link.banner || ""), "the child is not told which class they joined");
+    // a link someone has tampered with cannot set nonsense
+    await fresh.goto(page.url().split("#")[0] + "#c=KTP482&sp=99&op=boom&tb=0.77&lv=-3&an=0");
+    await fresh.waitForFunction(() => typeof window.__solveChunk === "function", null, { timeout:20000 });
+    facts.badLink = await fresh.evaluate(() => ({ speed:DB.speed, op:DB.op, tables:DB.tables.join("."),
+                                                   level:DB.level, ans:DB.ans }));
+    ok(facts.badLink.speed !== 99 && facts.badLink.op !== "boom" && facts.badLink.level >= 0 &&
+       facts.badLink.ans >= 3, "a tampered class link set nonsense: " + JSON.stringify(facts.badLink));
+    if(pageErrs.length) fails.push(...pageErrs.map(e => "link page error: " + e));
+    await freshCtx.close();
 
     // ---- an old save from before version 3 still loads ----
     facts.oldSave = await ev(() => {

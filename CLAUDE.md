@@ -21,10 +21,16 @@ Consequences that are easy to break by accident:
 
 - The right answer sits on the top / middle / bottom lane at roughly
   35 / 30 / 35 %, so a child who always picks one lane does no better than
-  chance. `LANE_ODDS` holds this; `test/i18n.js` does not guard it, so if
-  you touch lane selection, measure the distribution again.
+  chance. `LANE_ODDS` holds this, and `test/forks.js` measures it.
 - Wrong answers are never equal to the right one and never repeat within a
   fork.
+- Where the right answer sits *by size* (smallest, middle, biggest) is
+  spread on purpose (`placeOptions`), so "always take the smallest number"
+  does not pay either. This is why a division with a 0 dividend (0 ÷ 5) is
+  asked as a product instead: its answer is always the smallest lane.
+- `test/forks.js` now guards all of this, the lane odds included, for
+  every sheet, multiplying and dividing. If you touch `makeOptions`,
+  `makeDivOptions`, `placeOptions` or `asDivision`, run it.
 - The **SMUDGED** pickup, which fogs the page, is forbidden from drawing
   over a lane's number. `drawSmudge()` keeps clear of every rect that
   `drawSign()` recorded in `SIGNS` this frame. Blotting out the numbers
@@ -147,8 +153,34 @@ that is feedback, not a tell, because by then the choice is made.
 fork. Arrows and pointer work too, but nothing in the game may *require*
 them. The start screen promises this.
 
-**English by default, Spanish one switch away.** Both dictionaries must
-carry the same keys; `npm run test:i18n` enforces it.
+**English by default; Spanish and Catalan one switch away.** Catalan is
+there for the Quinzet sheets the levels come from. `LANGS` lists them;
+every dictionary in `STR` must carry the same keys, lists of the same
+length and the same `{placeholders}`; `npm run test:i18n` enforces it. A
+new language is a new `STR.xx` block, a button in `#setLang` and an entry
+in `LANGS` and in the test's `NAMES`.
+
+**Sheets, operations and the class link** (version 3):
+
+- `LEVELS` has the five fixed sheets (`NSHEET = 5`), each with its Common
+  Core `std`, and the teacher's own sheet at `CUSTOM = 5`: the tables in
+  `DB.tables`, each × 1 up to `DB.tmax` (10 or 12), built by `poolOf()`.
+  The custom sheet is always open, never unlocks anything, and the stages
+  of a run stay on it (`stageLevel`). Anything that means "the fixed
+  sheets" uses `NSHEET`, not `LEVELS.length`.
+- `DB.op` is `mul`, `div` or `mix` (`pickOp`). A division is built from a
+  fact (`asDivision`: never ÷ 0, never 0 ÷ n), its wrong answers by
+  `makeDivOptions`, and it is counted on its fact family in the stats. A
+  fork chunk keeps the fact in `a, b`, the question in `op, x, y` and the
+  answer in `p`; `qHTML()` writes the question.
+- The class link (`classLink`, `applyClassLink`) puts the class code and
+  the settings in `LINK_KEYS` after the `#` of the public GitHub Pages
+  address (`PUBLIC_URL`). Every value is checked before it is used, and the
+  address is tidied once read. A setting a teacher should be able to send
+  goes into `LINK_KEYS` with its check.
+- The fonts are inside `src/mdash-body.html` as data (files and licences in
+  `fonts/`): the game asks no other server for anything, which is what the
+  privacy screen (`#privacy`) and `PRIVACY.md` promise. Do not add a CDN.
 
 **Everything is local.** `localStorage` under `mdash.v4`, keyed by a
 three-character player code. No server, no data leaves the device unless
@@ -209,7 +241,10 @@ long chains run, and how much rest there is between trouble spots.
 index.html              built — this is what GitHub Pages serves. Do not edit.
 src/mdash-body.html     the game. One file. Edit this.
 build.py                src → index.html. Run after every edit.
-test/                   the five guards, plus diagnose
+test/                   the six guards, plus diagnose
+fonts/                  the two fonts and their licences (also inside the game)
+cover.jpg, icon-*.png,  link preview and icons, named in build.py's <head>
+favicon.svg
 screenshots/            for the README
 ```
 
@@ -234,7 +269,7 @@ difficulty tiers were identical.
 
 ```
 npm install
-npm test          # ~1 minute: all five guards
+npm test          # a couple of minutes: all six guards
 npm run test:quick
 npm run diagnose  # when solvable.js fails
 ```
